@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a1244">
+  <title>Cable TV — Coming Soon · Albarka Data</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #2b4bff;
+      --navy: #0a1244;
+      --ink: #101828;
+      --muted: #667085;
+      --line: #e9edf6;
+      --font: 'Inter', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 450px at 50% -180px, #e9edff, transparent 70%),
+        #f7f9fd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* APP BRAND HEADER */
+    .app-header {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding: 0 3px;
+      animation: fadeIn .5s ease both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-logo {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #3457ff, #172da9);
+      border-radius: 12px;
+      box-shadow: 0 5px 14px rgba(43,75,255,.2);
+    }
+
+    .brand-logo svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .brand-caption {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-status {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 7px 10px;
+      border-radius: 30px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      background: white;
+      border-radius: 24px;
+      padding: 38px 27px 30px;
+      box-shadow:
+        0 0 0 1px rgba(11,18,38,.04),
+        0 24px 60px -28px rgba(10,18,68,.28),
+        0 8px 24px -12px rgba(10,18,68,.1);
+      animation: cardIn .6s cubic-bezier(.2,.9,.3,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(15px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 330px;
+      height: 330px;
+      background: radial-gradient(circle, rgba(61,91,255,.17), transparent 70%);
+      filter: blur(20px);
+      pointer-events: none;
+      animation: glow 4s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%,100% { opacity: .7; }
+      50% { opacity: 1; }
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .icon-wrap {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 24px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border: 1.5px dashed rgba(43,75,255,.25);
+      border-radius: 50%;
+      animation: spin 18s linear infinite;
+    }
+
+    .ring.inner {
+      inset: 9px;
+      border-style: solid;
+      border-color: rgba(43,75,255,.12);
+      animation-direction: reverse;
+      animation-duration: 25s;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .icon-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 21px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #17265f, #080f36);
+      box-shadow: 0 12px 28px -10px rgba(10,18,68,.5);
+      animation: float 3.4s ease-in-out infinite;
+    }
+
+    .icon-box svg {
+      width: 31px;
+      height: 31px;
+      stroke-width: 1.7;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .orbit-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 10px rgba(43,75,255,.6);
+      top: -2px;
+      left: 50%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 30px;
+      background: rgba(43,75,255,.08);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      margin-bottom: 17px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: .35; transform: scale(.8); }
+    }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: -.8px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, #2b4bff, #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .description {
+      max-width: 320px;
+      margin: 0 auto 25px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .description strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 26px;
+      text-align: left;
+    }
+
+    .feature {
+      padding: 12px 9px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f8faff;
+    }
+
+    .feature-icon {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      background: rgba(43,75,255,.08);
+      color: var(--blue);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .feature-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .feature-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .feature-text {
+      font-size: 9px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 18px;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all .22s ease;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, #2b4bff, #1f38cc);
+      box-shadow: 0 9px 22px -11px rgba(43,75,255,.75);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 13px 26px -11px rgba(43,75,255,.8);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #f7f9fd;
+      border-color: #d5ddef;
+    }
+
+    .btn:active {
+      transform: scale(.98);
+    }
+
+    .footer {
+      border-top: 1px dashed var(--line);
+      padding-top: 17px;
+      margin-top: 21px;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.7;
+    }
+
+    .footer a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* NAVIGATION LOADER */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(255,255,255,.97);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .page-loader.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: all;
+    }
+
+    .spinner {
+      width: 45px;
+      height: 45px;
+      border: 3px solid #e6ebfa;
+      border-top-color: #2b4bff;
+      border-right-color: #7c3aed;
+      border-radius: 50%;
+      animation: spinLoader .75s linear infinite;
+    }
+
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .loader-subtitle {
+      margin-top: -10px;
+      font-size: 11px;
+      color: #8791a5;
+    }
+
+    @media (max-width: 380px) {
+      .card { padding: 32px 19px 25px; }
+      h1 { font-size: 23px; }
+      .features { gap: 7px; }
+      .feature { padding: 10px 7px; }
+      .feature-title { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- APP BRAND HEADER -->
+  <header class="app-header">
+    <a href="/home.html" class="brand" id="brandHome">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10l9-7 9 7"/>
+          <path d="M5 9v11h14V9"/>
+          <path d="M9 20v-7h6v7"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Albarka Data</div>
+        <div class="brand-caption">Your digital service platform</div>
+      </div>
+    </a>
+
+    <span class="header-status">Cable TV</span>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="card">
+
+    <div class="icon-wrap" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="ring inner"></div>
+      <span class="orbit-dot"></span>
+
+      <div class="icon-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="13" rx="2"/>
+          <path d="M8 22h8M12 18v4M8 9l3 3-3 3M14 10h3M14 14h3"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Coming Soon
+    </div>
+
+    <h1>
+      Your entertainment,<br>
+      <span>one click away.</span>
+    </h1>
+
+    <p class="description">
+      We're preparing a better way to renew your
+      <strong>DStv, GOtv and Startimes</strong> subscriptions.
+      Enjoy convenient cable TV payments directly from your Albarka Data wallet.
+    </p>
+
+    <section class="features">
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="feature-title">Fast renewal</div>
+        <div class="feature-text">Quick subscription payments</div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="feature-title">Secure</div>
+        <div class="feature-text">Protected transactions</div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </div>
+        <div class="feature-title">Convenient</div>
+        <div class="feature-text">Pay anytime, anywhere</div>
+      </div>
+
+    </section>
+
+    <div class="buttons">
+
+      <a href="/home.html" class="btn btn-primary" id="homeButton">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9v12h14V9"/>
+          <path d="M9 21v-7h6v7"/>
+        </svg>
+        Back to Dashboard
+      </a>
+
+      <a href="/transactions.html" class="btn btn-secondary" id="transactionsButton">
+        View my transactions
+      </a>
+
+    </div>
+
+    <div class="footer">
+      We're working to bring you a seamless cable TV experience.
+      <br>
+      Need assistance? <a href="/support.html">Contact support</a>.
+    </div>
+
+  </main>
+
+  <!-- LOADING OVERLAY -->
+  <div class="page-loader" id="pageLoader"
+       role="status" aria-live="polite" aria-hidden="true">
+    <div class="spinner"></div>
+    <div class="loader-title" id="loaderTitle">Taking you back...</div>
+    <div class="loader-subtitle" id="loaderSubtitle">Preparing your dashboard</div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const loader = document.getElementById('pageLoader');
+      const title = document.getElementById('loaderTitle');
+      const subtitle = document.getElementById('loaderSubtitle');
+
+      let navigating = false;
+
+      const links = [
+        {
+          element: document.getElementById('homeButton'),
+          title: 'Taking you back...',
+          subtitle: 'Preparing your dashboard'
+        },
+        {
+          element: document.getElementById('brandHome'),
+          title: 'Opening Albarka Data...',
+          subtitle: 'Taking you to your dashboard'
+        },
+        {
+          element: document.getElementById('transactionsButton'),
+          title: 'Opening transactions...',
+          subtitle: 'Loading your transaction history'
+        }
+      ];
+
+      links.forEach(item => {
+        if (!item.element) return;
+
+        item.element.addEventListener('click', event => {
+          if (
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+          ) return;
+
+          if (navigating) {
+            event.preventDefault();
+            return;
+          }
+
+          event.preventDefault();
+          navigating = true;
+
+          title.textContent = item.title;
+          subtitle.textContent = item.subtitle;
+
+          loader.classList.add('active');
+          loader.setAttribute('aria-hidden', 'false');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              window.location.assign(item.element.href);
+            });
+          });
+        });
+      });
+
+    })();
+  </script>
+
+</body>
+</html>

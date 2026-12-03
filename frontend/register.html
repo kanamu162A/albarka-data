@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#140c40">
+  <title>Create Account - Albarka Data</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+:root{
+  /* Theme: change these to recolour the whole page */
+  --brand:#4f36e0;--brand-mid:#3a22b8;--brand-deep:#140c40;--accent:#2ee6c5;--soft:#f0eefe;--ring:rgba(79,54,224,.13);
+  --ink:#15122b;--muted:#6a6685;--line:#e4e2f0;--page:#f7f6fc;--danger:#c4263e;--ok:#0f7b5f;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+.layout{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+
+/* Brand panel */
+.brand{position:relative;overflow:hidden;color:#fff;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 20px 56px;
+  background:radial-gradient(90% 120% at 100% 0%,var(--brand),transparent 65%),radial-gradient(70% 90% at 0% 100%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),linear-gradient(160deg,var(--brand-mid),var(--brand-deep) 80%)}
+/* faint dot grid */
+.brand::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px);background-size:18px 18px;
+  -webkit-mask-image:linear-gradient(200deg,#000,transparent 65%);mask-image:linear-gradient(200deg,#000,transparent 65%)}
+.brand-inner{position:relative;width:100%;max-width:352px;margin:0 auto}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
+.mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:flex-end;justify-content:center;gap:2.5px;padding-bottom:8px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.mark i{width:3px;border-radius:2px;background:var(--accent)}
+.mark i:nth-child(1){height:5px}.mark i:nth-child(2){height:9px}.mark i:nth-child(3){height:14px}
+.pitch{margin-top:14px}
+.pitch h1{font-size:21px;font-weight:800;letter-spacing:-.6px;line-height:1.25}
+.pitch p{margin-top:4px;font-size:12px;line-height:1.6;color:#d3cef7}
+.services{display:none;list-style:none}
+
+/* Card */
+main{position:relative;margin-top:-34px;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+.wrap{max-width:352px;margin:0 auto}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 0 0 1px rgba(20,12,64,.06),0 2px 4px rgba(20,12,64,.04),0 22px 44px -24px rgba(20,12,64,.38)}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.progress{flex:1;height:3px;border-radius:3px;background:var(--soft);overflow:hidden}
+.progress i{display:block;width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .35s ease}
+.count{font-size:10.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Fields with floating labels */
+form{display:flex;flex-direction:column;gap:9px}
+.control{position:relative}
+.control input{display:block;width:100%;height:46px;padding:16px 12px 2px 38px;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;outline:0;transition:border-color .15s,box-shadow .15s}
+.control input.has-toggle{padding-right:46px}
+.control label{position:absolute;left:39px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:500;color:var(--muted);pointer-events:none;transition:top .15s,font-size .15s,color .15s}
+.control input:focus~label,.control input:not(:placeholder-shown)~label,.control input:-webkit-autofill~label{top:13px;font-size:10px;font-weight:600}
+.control input::placeholder{color:transparent;font-weight:400;font-size:14px}
+.control input:focus::placeholder{color:#a8a4be}
+.control input:hover{border-color:#c5c0e0}
+.control input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
+.control input:focus~label{color:var(--brand)}
+.icon{position:absolute;left:12px;top:15px;display:flex;color:#9d99b5;pointer-events:none;transition:color .15s}
+.icon svg{width:16px;height:16px}
+.control:focus-within .icon{color:var(--brand)}
+.toggle{position:absolute;right:5px;top:5px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8f8baa;cursor:pointer;transition:color .15s,background .15s}
+.toggle:hover,.toggle[aria-pressed=true]{color:var(--brand);background:var(--soft)}
+.toggle svg{width:18px;height:18px}
+.toggle .eye-off,.toggle[aria-pressed=true] .eye{display:none}
+.toggle[aria-pressed=true] .eye-off{display:block}
+
+/* Feedback */
+.hint,.match,.terms-hint{display:none;margin:4px 2px 0;font-size:11px;font-weight:600;line-height:1.4}
+.hint,.terms-hint{color:var(--danger)}
+.field.invalid .hint{display:block}
+.field.invalid input{border-color:var(--danger)}
+.field.invalid input:focus{box-shadow:0 0 0 3px rgba(196,38,62,.12)}
+.field.invalid .icon,.field.invalid .control label{color:var(--danger)}
+.match{color:var(--ok)}.match.show{display:block}
+.strength{display:none;align-items:center;gap:8px;margin:6px 2px 0}
+.strength:not([data-level="0"]){display:flex}
+.strength-bar{display:flex;flex:1;gap:4px}
+.strength-bar i{flex:1;height:3px;border-radius:3px;background:#eae8f4}
+.strength span{min-width:54px;text-align:right;font-size:10.5px;font-weight:600;color:var(--muted)}
+.strength[data-level="1"] i:nth-child(-n+1){background:#d64550}
+.strength[data-level="2"] i:nth-child(-n+2){background:#e08a1e}
+.strength[data-level="3"] i:nth-child(-n+3){background:#c9a21c}
+.strength[data-level="4"] i{background:var(--ok)}
+.message{display:none;margin-bottom:11px;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5}
+.message.show{display:block}
+.message.error{background:#fef2f3;color:#9c1c31;box-shadow:inset 0 0 0 1px #fbd0d6}
+.message.success{background:#ecfdf5;color:#085d44;box-shadow:inset 0 0 0 1px #b5ebd5}
+
+/* Terms, button, links */
+.terms{display:flex;align-items:flex-start;gap:8px;margin:2px 1px 0;font-size:11.5px;line-height:1.55;color:var(--muted);cursor:pointer}
+.terms input{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:17px;height:17px;border:1.5px solid #c1bdda;border-radius:5px;background:#fff;cursor:pointer}
+.terms input:checked{background:var(--brand);border-color:var(--brand)}
+.terms input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.terms.invalid input{border-color:var(--danger);box-shadow:0 0 0 3px rgba(196,38,62,.12)}
+.terms.invalid+.terms-hint{display:block}
+.submit{display:flex;align-items:center;justify-content:center;gap:9px;height:44px;margin-top:2px;border:0;border-radius:11px;font-family:inherit;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,var(--brand),var(--brand-mid));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 18px -8px var(--brand);transition:filter .15s,transform .1s}
+.submit:hover:not(:disabled){filter:brightness(1.1)}
+.submit:active:not(:disabled){transform:scale(.99)}
+.submit:disabled{opacity:.75;cursor:wait}
+.spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+a{color:var(--brand);font-weight:700;text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.control input:focus-visible{outline:0}
+.switch{margin-top:14px;text-align:center;font-size:12.5px;color:var(--muted)}
+
+/* Terms and privacy pop-up */
+.legal{width:min(420px,100% - 24px);max-height:min(620px,100dvh - 32px);margin:auto;padding:0;border:0;border-radius:18px;color:var(--ink);overflow:hidden;box-shadow:0 30px 70px -20px rgba(20,12,64,.55)}
+.legal::backdrop{background:rgba(20,12,64,.55);backdrop-filter:blur(3px)}
+.legal-box{display:flex;flex-direction:column;max-height:min(620px,100vh - 32px);max-height:min(620px,100dvh - 32px)}
+.legal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px 18px}
+.legal-head h2{font-size:15px}
+.legal-close{width:32px;height:32px;border:0;border-radius:8px;background:var(--soft);color:var(--brand);font-size:20px;cursor:pointer}
+.tabs{position:relative;z-index:1;flex:none;display:flex;gap:4px;margin:0 14px 8px;padding:4px;border-radius:11px;background:var(--soft)}
+.tabs button{flex:1;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(20,12,64,.14)}
+.legal-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px}
+.legal-body p,.legal-body li{font-size:12.5px;line-height:1.65;color:var(--muted)}
+.legal-body article{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.legal-body h3{margin-bottom:5px;font-size:12.5px;color:var(--brand-mid)}
+.legal-body section{counter-reset:clause}
+.legal-body h3{counter-increment:clause}
+.legal-body h3::before{content:counter(clause) ". "}
+.legal-body strong{color:var(--ink)}
+.legal-body article p+p{margin-top:6px}
+.legal-body dt{margin-top:7px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.legal-body dd{font-size:12.5px;line-height:1.6;color:var(--muted)}
+.legal-body ul{padding-left:16px}.legal-body li::marker{color:var(--brand)}
+.legal-body mark{padding:0 3px;border-radius:4px;background:#fff0b3;color:#5c4300;font-weight:700}
+.legal-foot{display:grid;padding:12px 14px;border-top:1px solid var(--line)}
+body:has(.legal[open]){overflow:hidden}
+
+@media (min-width:920px){
+  .layout{display:grid;grid-template-columns:46% 1fr}
+  .brand{position:sticky;top:0;height:100vh;display:flex;text-align:left;padding:40px 56px}
+  .brand-inner{display:flex;flex-direction:column;align-items:flex-start;max-width:420px}
+  .pitch{margin:auto 0;width:100%}
+  .pitch h1{font-size:42px;letter-spacing:-1.5px;line-height:1.15}
+  .pitch p{margin-top:12px;font-size:15px}
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:30px}
+  .services li{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:14px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+  .services svg{width:20px;height:20px;color:var(--accent)}
+  main{margin:0;padding:32px;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%}
+  .card{padding:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.spinner{animation-duration:1.5s}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="brand">
+      <div class="brand-inner">
+        <div class="logo">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          Albarka Data
+        </div>
+        <div class="pitch">
+          <h1>Create your account</h1>
+          <p>Buy data, airtime, and pay bills at the lowest rates.</p>
+          <ul class="services"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5h.01M2 9a14.5 14.5 0 0120 0"/></svg>Data bundles</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Airtime top-up</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Bill payments</li></ul>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+      <section class="card" aria-label="Sign-up form">
+        <div class="card-head">
+          <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+          <span class="count" id="count">0 of 5 done</span>
+        </div>
+
+        <div class="message" id="authMessage" role="alert"></div>
+
+        <form id="registerForm" novalidate>
+        <div class="field">
+          <div class="control">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
+            <input type="text" id="fullName" name="fullName" placeholder=" " autocomplete="name" aria-describedby="fullNameHint" autocapitalize="words" required>
+            <label for="fullName">Full name</label>
+            
+          </div>
+          <p class="hint" id="fullNameHint">Enter your full name</p>
+        </div>
+        <div class="field">
+          <div class="control">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l7.9 5.3a2 2 0 002.2 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>
+            <input type="email" id="email" name="email" placeholder=" " autocomplete="email" aria-describedby="emailHint" autocapitalize="none" spellcheck="false" required>
+            <label for="email">Email address</label>
+            
+          </div>
+          <p class="hint" id="emailHint">Enter a valid email, like you@example.com</p>
+        </div>
+        <div class="field">
+          <div class="control">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 012-2h3.3a1 1 0 01.9.7l1.5 4.5a1 1 0 01-.5 1.2l-2.3 1.1a11 11 0 005.5 5.5l1.1-2.3a1 1 0 011.2-.5l4.5 1.5a1 1 0 01.7 1V19a2 2 0 01-2 2h-1C9.7 21 3 14.3 3 6V5z"/></svg></span>
+            <input type="tel" id="phone" name="phone" placeholder="e.g. 08012345678" autocomplete="tel" aria-describedby="phoneHint" inputmode="numeric" required>
+            <label for="phone">Phone number</label>
+            
+          </div>
+          <p class="hint" id="phoneHint">Enter your 11-digit phone number</p>
+        </div>
+        <div class="field">
+          <div class="control">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4"/></svg></span>
+            <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" aria-describedby="passwordHint"  required>
+            <label for="password">Password</label>
+            <button type="button" class="toggle" data-target="password" aria-controls="password" aria-pressed="false" aria-label="Show password"><svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12C3.5 7.9 7.4 5 12 5s8.5 2.9 9.9 7c-1.4 4.1-5.3 7-9.9 7s-8.5-2.9-9.9-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1Q11.3 5 12 5c4.6 0 8.5 2.9 9.9 7a11 11 0 01-2.4 3.9M6.5 6.6A10.8 10.8 0 002.1 12c1.4 4.1 5.3 7 9.9 7 2 0 3.800-.5 5.4-1.500M9.900 9.900a3 3 0 004.200 4.200M3 3l18 18"/></svg></button>
+          </div>
+          <div class="strength" id="strength" data-level="0">
+            <div class="strength-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <span id="strengthText" aria-live="polite"></span>
+          </div>
+          <p class="hint" id="passwordHint">Use at least 8 characters</p>
+        </div>
+        <div class="field">
+          <div class="control">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4"/></svg></span>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder=" " autocomplete="new-password" aria-describedby="confirmPasswordHint"  required>
+            <label for="confirmPassword">Confirm password</label>
+            <button type="button" class="toggle" data-target="confirmPassword" aria-controls="confirmPassword" aria-pressed="false" aria-label="Show confirm password"><svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12C3.5 7.9 7.4 5 12 5s8.5 2.9 9.9 7c-1.4 4.1-5.3 7-9.9 7s-8.5-2.9-9.9-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1Q11.3 5 12 5c4.6 0 8.5 2.9 9.9 7a11 11 0 01-2.4 3.9M6.5 6.6A10.8 10.8 0 002.1 12c1.4 4.1 5.3 7 9.9 7 2 0 3.800-.5 5.4-1.500M9.900 9.900a3 3 0 004.200 4.200M3 3l18 18"/></svg></button>
+          </div>
+          <p class="match" id="matchText" aria-live="polite">Passwords match</p>
+          <p class="hint" id="confirmPasswordHint">Passwords do not match</p>
+        </div>
+
+          <div>
+            <label class="terms" id="termsBox">
+              <input type="checkbox" id="terms" name="terms" aria-describedby="termsHint">
+              <span>I agree to Albarka Data's
+                <a href="#terms" data-doc="terms" aria-haspopup="dialog">Terms of Service</a> and
+                <a href="#privacy" data-doc="privacy" aria-haspopup="dialog">Privacy Policy</a>.</span>
+            </label>
+            <p class="terms-hint" id="termsHint">Tick this box to continue</p>
+          </div>
+
+          <button type="submit" class="submit" id="submitBtn">Create account</button>
+        </form>
+      </section>
+
+      <p class="switch">Already have an account? <a href="login.html">Sign in</a></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- TERMS AND PRIVACY: edit the text here. Fill the blanks in BUSINESS (top of the script). -->
+  <dialog class="legal" id="legal" aria-labelledby="legalTitle">
+    <div class="legal-box">
+      <div class="legal-head">
+        <h2 id="legalTitle">Terms and Privacy</h2>
+        <button type="button" class="legal-close" id="legalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="tabs">
+        <button type="button" data-tab="terms">Terms of Service</button>
+        <button type="button" data-tab="privacy">Privacy Policy</button>
+      </div>
+      <div class="legal-body" id="legalBody" tabindex="0">
+        <section data-panel="terms"><p>Welcome, and thank you for choosing Albarka Data. By creating an account, you agree to these simple terms.</p><article><h3>What is Albarka Data?</h3><p><strong>Albarka Data is a VTU (Virtual Top-Up) app.</strong> It lets you buy mobile data and airtime, and pay bills, online from your phone or computer.</p><p>We are not a mobile network or a bill company. Those services are provided by the network or biller you choose.</p></article><article><h3>Words we use</h3><dl><dt>Albarka Data, we, us</dt><dd>The app and the team that runs it.</dd><dt>You</dt><dd>The person who opens or uses an account.</dd><dt>Services</dt><dd>Data, airtime and bill payments offered in the app.</dd><dt>Transaction</dt><dd>Any purchase or payment you make in the app.</dd><dt>Provider</dt><dd>The network, biller or payment company that helps complete a transaction.</dd></dl></article><article><h3>Your account</h3><ul><li>Give us your correct name, email and phone number.</li><li>Keep your password private. Please tell us quickly if you think someone else is using your account.</li><li>You need to be at least 18 to open an account.</li></ul></article><article><h3>Buying data, airtime and bills</h3><ul><li>Please check the phone, meter or customer number and the amount before you pay.</li><li>A successful purchase sent to a wrong number that you entered may not be reversible.</li><li>Network or provider delays can happen. We will help you follow up.</li><li>Prices can change. Please check the price shown before you confirm.</li></ul></article><article><h3>Payments and refunds</h3><ul><li>If you are charged and the service is not delivered, contact us. After we confirm the failure, we will refund you within <mark data-fill="refundDays">[number of days]</mark>.</li></ul></article><article><h3>Fair use</h3><ul><li>Please use the service honestly and lawfully.</li><li>We may pause an account while we look into fraud or misuse. You can contact us to ask why.</li></ul></article><article><h3>Changes</h3><p>If we make an important change to these terms, we will let you know before it applies.</p></article><article><h3>We are happy to help</h3><p>Email <mark data-fill="email">[support email]</mark> or WhatsApp <mark data-fill="whatsapp">[support number]</mark>.</p><p>Last updated: <mark data-fill="updated">[date]</mark></p></article></section>
+        <section data-panel="privacy" hidden><p>Your trust matters to us. This is what happens with your information when you use Albarka Data, our VTU app.</p><article><h3>What we collect</h3><ul><li>Your name, email and phone number.</li><li>Your password, used to sign you in.</li><li>Your purchase and payment records.</li></ul></article><article><h3>Why we use it</h3><ul><li>To create and protect your account.</li><li>To deliver what you buy and send receipts.</li><li>To answer your questions, stop fraud and meet legal duties.</li></ul></article><article><h3>Who sees it</h3><ul><li>Only those who need it to run the service, such as payment and network providers, or authorities when the law requires.</li><li>We do not sell your personal information.</li></ul></article><article><h3>Keeping it safe</h3><ul><li>We take reasonable steps to protect your information.</li><li>We keep it for <mark data-fill="keepFor">[how long]</mark>, or longer if the law requires.</li></ul></article><article><h3>Your choices</h3><ul><li>Ask to see, correct or delete your information.</li><li>Object to a use, or withdraw consent you gave.</li><li>Complain to the Nigeria Data Protection Commission if you are not satisfied.</li></ul></article><article><h3>We are happy to help</h3><p>Email <mark data-fill="email">[support email]</mark> or WhatsApp <mark data-fill="whatsapp">[support number]</mark>.</p><p>Last updated: <mark data-fill="updated">[date]</mark></p></article></section>
+      </div>
+      <div class="legal-foot"><button type="button" class="submit" id="legalAgree">I agree to both</button></div>
+    </div>
+  </dialog>
+
+  <!-- Shared API config: localhost / Dev Tunnels / Render -->
+  <script src="/js/api.js"></script>
+
+  <script type="module">
+    const API_BASE = '/api/v1';
+
+    // BUSINESS DETAILS: they appear inside Terms and Privacy
+    const BUSINESS = {
+      refundDays: '24 to 48 hours',
+      keepFor: 'as long as your account is active, and for 1 years after it is closed',
+      email: 'albarkadata@gmail.com',
+      whatsapp: '07033900695',
+      updated: '30 November 2026'
+    };
+    const $ = (id) => document.getElementById(id);
+    const form = $('registerForm');
+    const submitBtn = $('submitBtn');
+    const messageEl = $('authMessage');
+    const termsBox = $('termsBox');
+    const terms = $('terms');
+    const ids = ['fullName', 'email', 'phone', 'password', 'confirmPassword'];
+
+    // Consent is always unchecked by default
+    terms.checked = false;
+
+    const rules = {
+      fullName: (v) => v.trim().length >= 2,
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+      phone: (v) => /^\d{11}$/.test(v),
+      password: (v) => v.length >= 8,
+      confirmPassword: (v) => v !== '' && v === $('password').value
+    };
+
+    function setInvalid(id, invalid) {
+      $(id).closest('.field').classList.toggle('invalid', invalid);
+      $(id).setAttribute('aria-invalid', String(invalid));
+    }
+
+    function updateProgress() {
+      const done = ids.filter((id) => rules[id]($(id).value)).length;
+      $('count').textContent = `${done} of ${ids.length} done`;
+      $('progress').style.width = `${(done / ids.length) * 100}%`;
+      $('matchText').classList.toggle('show', rules.confirmPassword($('confirmPassword').value));
+    }
+
+    function updateStrength() {
+      const v = $('password').value;
+      let level = 0;
+      if (v) {
+        level = 1;
+        if (v.length >= 8) {
+          level = 2;
+          if (/[a-z]/i.test(v) && /\d/.test(v)) level = 3;
+          if (level === 3 && (v.length >= 12 || /[^a-z0-9]/i.test(v))) level = 4;
+        }
+      }
+      $('strength').dataset.level = level;
+      $('strengthText').textContent = ['', 'Too short', 'Weak', 'Good', 'Strong'][level];
+    }
+
+    // Digits only; converts +234 801... to 0801...
+    function cleanPhone(value) {
+      let d = value.replace(/\D/g, '');
+      if (d.startsWith('234') && d.length >= 13) d = '0' + d.slice(3);
+      return d.slice(0, 11);
+    }
+
+    ids.forEach((id) => {
+      const input = $(id);
+      input.addEventListener('input', () => {
+        if (id === 'phone') input.value = cleanPhone(input.value);
+        if (id === 'password') {
+          updateStrength();
+          if (rules.confirmPassword($('confirmPassword').value)) setInvalid('confirmPassword', false);
+        }
+        // Clear the error as soon as the value becomes valid
+        if (rules[id](input.value)) setInvalid(id, false);
+        updateProgress();
+      });
+      // Check a field when the user leaves it (skip empty ones)
+      input.addEventListener('blur', () => {
+        if (input.value) setInvalid(id, !rules[id](input.value));
+      });
+    });
+
+    document.querySelectorAll('.toggle').forEach((btn) => {
+      const input = $(btn.dataset.target);
+      input.classList.add('has-toggle');
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', btn.getAttribute('aria-label').replace(show ? 'Show' : 'Hide', show ? 'Hide' : 'Show'));
+      });
+    });
+
+    terms.addEventListener('change', () => termsBox.classList.remove('invalid'));
+
+// Put the business details into the legal text
+    document.querySelectorAll('[data-fill]').forEach((el) => {
+      const value = BUSINESS[el.dataset.fill];
+      if (!value) return;
+      const href = {
+        email: `mailto:${value}`,
+        whatsapp: `https://wa.me/234${value.replace(/^0/, '')}`
+      }[el.dataset.fill];
+      if (!href) { el.replaceWith(value); return; }
+      const link = Object.assign(document.createElement('a'), { href, textContent: value, target: '_blank', rel: 'noopener' });
+      el.replaceWith(link);
+    });
+
+    // Terms and privacy pop-up
+    const legal = $('legal');
+    function showTab(name) {
+      legal.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
+      legal.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+      $('legalBody').scrollTop = 0;
+    }
+    document.querySelectorAll('[data-doc]').forEach((link) => link.addEventListener('click', (e) => {
+      e.preventDefault();
+      showTab(link.dataset.doc);
+      legal.showModal();
+    }));
+    legal.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+    $('legalClose').addEventListener('click', () => legal.close());
+    // Tapping the dark background closes it
+    legal.addEventListener('click', (e) => { if (e.target === legal) legal.close(); });
+    $('legalAgree').addEventListener('click', () => {
+      terms.checked = true;
+      termsBox.classList.remove('invalid');
+      legal.close();
+    });
+
+    function showMessage(text, type = 'error') {
+      messageEl.textContent = text;
+      messageEl.className = `message show ${type}`;
+      messageEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitBtn.innerHTML = loading
+        ? '<span class="spinner" aria-hidden="true"></span> Creating account…'
+        : 'Create account';
+    }
+
+    // Autofill can set values before any input event
+    updateProgress();
+    updateStrength();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      messageEl.className = 'message';
+
+      let firstBad = null;
+      ids.forEach((id) => {
+        const ok = rules[id]($(id).value);
+        setInvalid(id, !ok);
+        if (!ok && !firstBad) firstBad = $(id);
+      });
+      termsBox.classList.toggle('invalid', !terms.checked);
+      if (!terms.checked && !firstBad) firstBad = terms;
+      if (firstBad) { firstBad.focus(); return; }
+
+      setLoading(true);
+      try {
+        const [firstName, ...rest] = $('fullName').value.trim().split(/\s+/);
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName,
+            lastName: rest.join(' '),
+            email: $('email').value.trim(),
+            phone: $('phone').value,
+            password: $('password').value
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.message || 'Registration failed. Please try again.');
+
+        showMessage('Account created. Taking you to sign in…', 'success');
+        setTimeout(() => { window.location.href = '/login.html'; }, 1000);
+      } catch (err) {
+        showMessage(err instanceof TypeError
+          ? 'Could not connect. Check your internet and try again.'
+          : err.message);
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

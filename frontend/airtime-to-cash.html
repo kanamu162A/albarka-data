@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5ff">
+  <title>Airtime to Cash · Albarka data</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/theme.css">
+
+  <style>
+    /* ============================================================
+       AIRTIME TO CASH — BLUE MASTER-KLASS
+       Palette shifted from green → deep blue (Albarka identity)
+       ============================================================ */
+    :root {
+      --atc-primary: #1f38cc;
+      --atc-primary-dark: #0a1244;
+      --atc-primary-soft: rgba(31, 56, 204, 0.07);
+      --atc-primary-line: rgba(31, 56, 204, 0.14);
+      --atc-gradient: linear-gradient(135deg, #2b4bff 0%, #1f38cc 45%, #0a1244 100%);
+      --atc-accent: #3d5bff;
+
+      --atc-bg: #f2f5ff;
+      --atc-card: #ffffff;
+      --atc-card-soft: #f6f8ff;
+      --atc-input: #f4f6ff;
+
+      --atc-ink: #0a1628;
+      --atc-ink-2: #334155;
+      --atc-muted: #64748b;
+      --atc-muted-2: #94a3b8;
+
+      --atc-line: rgba(10, 22, 40, 0.07);
+      --atc-line-2: rgba(10, 22, 40, 0.04);
+
+      --atc-success: #10b981;
+      --atc-success-dark: #098658;
+      --atc-warning: #f59e0b;
+      --atc-warning-dark: #b37308;
+      --atc-danger: #ef4444;
+
+      --atc-radius: 16px;
+      --atc-radius-sm: 12px;
+      --atc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --atc-shadow-xs: 0 1px 2px rgba(11, 18, 38, 0.05), 0 4px 14px -8px rgba(31, 56, 204, 0.22);
+      --atc-shadow-md: 0 8px 28px -12px rgba(31, 56, 204, 0.24), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --atc-shadow-lg: 0 18px 42px -18px rgba(31, 56, 204, 0.32), 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--atc-bg);
+      color: var(--atc-ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body { display: flex; flex-direction: column; }
+
+    /* ============================================================
+       PAGE WRAPPER — capped width, centered, mobile-first
+       ============================================================ */
+    .atc-page {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 16px 40px;
+      flex: 1;
+    }
+
+    @media (max-width: 380px) {
+      .atc-page { padding-left: 12px; padding-right: 12px; }
+    }
+
+    /* ============================================================
+       PAGE HEAD — back button + title
+       ============================================================ */
+    .atc-page-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 4px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--atc-bg);
+      background: linear-gradient(180deg, var(--atc-bg) 0%, var(--atc-bg) 82%, transparent 100%);
+      margin: 0 -4px;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--atc-line);
+      background: var(--atc-card);
+      color: var(--atc-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--atc-shadow-xs);
+      transition: transform 0.15s var(--atc-ease), border-color 0.15s, color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .back-btn:hover {
+      border-color: var(--atc-primary);
+      color: var(--atc-primary);
+      transform: translateY(-1px);
+    }
+    .back-btn:active { transform: scale(0.95); }
+    .back-btn svg { width: 18px; height: 18px; }
+
+    .page-head-titles { min-width: 0; }
+    .page-eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--atc-primary);
+      margin-bottom: 2px;
+    }
+    .page-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--atc-ink);
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    /* ============================================================
+       ALERT — admin-first notice
+       ============================================================ */
+    .atc-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--atc-radius);
+      background: linear-gradient(135deg, rgba(31, 56, 204, 0.06), rgba(31, 56, 204, 0.015));
+      border: 1px solid var(--atc-primary-line);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--atc-ink-2);
+      margin-bottom: 16px;
+      box-shadow: var(--atc-shadow-xs);
+    }
+    .atc-alert svg {
+      width: 18px;
+      height: 18px;
+      color: var(--atc-primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .atc-alert strong {
+      display: block;
+      color: var(--atc-ink);
+      font-size: 13px;
+      margin-bottom: 2px;
+      font-weight: 800;
+    }
+
+    /* ============================================================
+       ADMIN CARD
+       ============================================================ */
+    .atc-admin {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--atc-radius);
+      background: var(--atc-card);
+      border: 1px solid var(--atc-line);
+      box-shadow: var(--atc-shadow-xs);
+      margin-bottom: 12px;
+    }
+
+    .atc-admin-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--atc-gradient);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(31, 56, 204, 0.4);
+    }
+    .atc-admin-avatar svg { width: 20px; height: 20px; }
+
+    .atc-admin-info { flex: 1; min-width: 0; }
+    .atc-admin-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--atc-ink);
+      letter-spacing: -0.15px;
+      margin-bottom: 2px;
+    }
+    .atc-admin-phone {
+      font-size: 12px;
+      color: var(--atc-muted);
+      font-weight: 600;
+      font-family: 'SF Mono', Menlo, monospace;
+    }
+
+    .atc-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--atc-success-dark);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(9, 134, 88, 0.16);
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .atc-live i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--atc-success);
+      animation: atc-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes atc-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ============================================================
+       CONTACT BUTTONS
+       ============================================================ */
+    .atc-contact-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 380px) {
+      .atc-contact-row { grid-template-columns: 1fr; }
+    }
+
+    .atc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s var(--atc-ease), box-shadow 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+    .atc-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .atc-btn:active { transform: scale(0.98); }
+
+    .atc-btn-wa {
+      background: var(--atc-gradient);
+      color: #fff;
+      border-color: rgba(10, 18, 68, 0.3);
+      box-shadow: 0 6px 18px -4px rgba(31, 56, 204, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .atc-btn-wa:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -6px rgba(31, 56, 204, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .atc-btn-wa.loading { pointer-events: none; opacity: 0.75; }
+    .atc-btn-wa.loading span::after {
+      content: '';
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-left: 8px;
+      vertical-align: middle;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: atc-spin 0.7s linear infinite;
+    }
+    @keyframes atc-spin { to { transform: rotate(360deg); } }
+
+    .atc-btn-call {
+      background: var(--atc-card);
+      border: 1.5px solid var(--atc-line);
+      color: var(--atc-ink);
+      box-shadow: var(--atc-shadow-xs);
+    }
+    .atc-btn-call:hover {
+      border-color: var(--atc-primary);
+      color: var(--atc-primary);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -8px rgba(31, 56, 204, 0.24);
+    }
+
+    /* ============================================================
+       SECTION LABELS
+       ============================================================ */
+    .atc-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--atc-muted);
+      margin: 4px 0 10px;
+      padding-left: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .atc-label::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--atc-primary);
+    }
+
+    /* ============================================================
+       RATES
+       ============================================================ */
+    .atc-rates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 340px) {
+      .atc-rates { grid-template-columns: 1fr; }
+    }
+
+    .atc-rate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--atc-card);
+      border: 1px solid var(--atc-line);
+      border-radius: var(--atc-radius-sm);
+      box-shadow: var(--atc-shadow-xs);
+      min-width: 0;
+    }
+
+    .atc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      color: #fff;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .atc-badge.mtn { background: linear-gradient(135deg, #ffdd00, #e0a800); color: #0a1244; }
+    .atc-badge.airtel { background: linear-gradient(135deg, #ff1a1a, #a80000); }
+    .atc-badge.glo { background: linear-gradient(135deg, #00c55e, #008a40); }
+    .atc-badge.t2 { background: linear-gradient(135deg, #00856a, #005240); }
+
+    .atc-rate-pct {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--atc-primary);
+      letter-spacing: -0.3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .atc-rate-note {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--atc-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       HOW IT WORKS
+       ============================================================ */
+    .atc-steps {
+      background: var(--atc-card);
+      border: 1px solid var(--atc-line);
+      border-radius: var(--atc-radius);
+      padding: 4px;
+      margin-bottom: 22px;
+      box-shadow: var(--atc-shadow-xs);
+    }
+
+    .atc-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--atc-line-2);
+    }
+    .atc-step:last-child { border-bottom: none; }
+
+    .atc-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--atc-primary-soft);
+      color: var(--atc-primary);
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--atc-primary-line);
+    }
+
+    .atc-step-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--atc-ink);
+      margin-bottom: 3px;
+      letter-spacing: -0.15px;
+    }
+    .atc-step-sub {
+      font-size: 11.5px;
+      color: var(--atc-muted);
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       FORM
+       ============================================================ */
+    .atc-form {
+      background: var(--atc-card);
+      border: 1px solid var(--atc-line);
+      border-radius: var(--atc-radius);
+      padding: 18px 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--atc-shadow-md);
+    }
+
+    .atc-field { margin-bottom: 16px; }
+    .atc-field:last-of-type { margin-bottom: 18px; }
+
+    .atc-form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--atc-ink-2);
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .atc-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      background: var(--atc-input);
+      border: 1.5px solid var(--atc-line);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--atc-ink);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .atc-input::placeholder {
+      color: var(--atc-muted-2);
+      font-weight: 500;
+    }
+    .atc-input:hover { border-color: rgba(31, 56, 204, 0.2); }
+    .atc-input:focus {
+      border-color: var(--atc-primary);
+      background: var(--atc-card);
+      box-shadow: 0 0 0 4px rgba(31, 56, 204, 0.1);
+    }
+
+    /* Network picker */
+    .atc-net-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 340px) {
+      .atc-net-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .atc-net {
+      height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--atc-line);
+      background: var(--atc-input);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all 0.18s var(--atc-ease);
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+    .atc-net:hover {
+      border-color: rgba(31, 56, 204, 0.28);
+      background: var(--atc-card);
+      transform: translateY(-1px);
+    }
+    .atc-net:active { transform: scale(0.97); }
+    .atc-net.active {
+      border-color: var(--atc-primary);
+      background: var(--atc-primary-soft);
+      box-shadow: 0 0 0 3px rgba(31, 56, 204, 0.12);
+    }
+
+    .atc-net-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      color: #fff;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .atc-net-chip.mtn { background: linear-gradient(135deg, #ffdd00, #e0a800); color: #0a1244; }
+    .atc-net-chip.airtel { background: linear-gradient(135deg, #ff1a1a, #a80000); }
+    .atc-net-chip.glo { background: linear-gradient(135deg, #00c55e, #008a40); }
+    .atc-net-chip.t2 { background: linear-gradient(135deg, #00856a, #005240); }
+
+    /* Payout preview */
+    .atc-payout {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--atc-primary-soft);
+      border: 1px dashed var(--atc-primary-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 46px;
+    }
+    .atc-payout-empty {
+      font-size: 11.5px;
+      color: var(--atc-muted);
+      font-weight: 500;
+    }
+    .atc-payout-fill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+    }
+    .atc-payout-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--atc-ink-2);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .atc-payout-value {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--atc-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+
+    /* Submit */
+    .atc-submit {
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      border: 1px solid rgba(10, 18, 68, 0.3);
+      background: var(--atc-gradient);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.1px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 22px -6px rgba(31, 56, 204, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.15s var(--atc-ease), box-shadow 0.2s;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .atc-submit svg { width: 18px; height: 18px; }
+    .atc-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -8px rgba(31, 56, 204, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .atc-submit:active { transform: scale(0.98); }
+    .atc-submit.loading { pointer-events: none; opacity: 0.8; }
+    .atc-submit.loading span::after {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-left: 8px;
+      vertical-align: middle;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: atc-spin 0.7s linear infinite;
+    }
+
+    .atc-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--atc-muted);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       INFO LIST
+       ============================================================ */
+    .atc-info {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      background: var(--atc-card);
+      border: 1px solid var(--atc-line);
+      border-radius: var(--atc-radius);
+      overflow: hidden;
+      box-shadow: var(--atc-shadow-xs);
+    }
+    .atc-info li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      font-size: 12.5px;
+      color: var(--atc-ink-2);
+      font-weight: 500;
+      border-bottom: 1px solid var(--atc-line-2);
+    }
+    .atc-info li:last-child { border-bottom: none; }
+    .atc-info li::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--atc-primary);
+      flex-shrink: 0;
+    }
+    .atc-info b { color: var(--atc-ink); font-weight: 800; }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .atc-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--atc-muted-2);
+      padding: 20px 0 8px;
+      letter-spacing: 0.3px;
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       DARK MODE
+       ============================================================ */
+    body.dark,
+    body.theme-dark,
+    [data-theme="dark"] {
+      --atc-bg: #080b14;
+      --atc-card: #0f1421;
+      --atc-card-soft: #131a2b;
+      --atc-input: #1a2132;
+      --atc-ink: #edf2f7;
+      --atc-ink-2: #c8d0e0;
+      --atc-muted: #8899b8;
+      --atc-muted-2: #6a7a9a;
+      --atc-line: rgba(255, 255, 255, 0.07);
+      --atc-line-2: rgba(255, 255, 255, 0.04);
+      --atc-primary-soft: rgba(61, 91, 255, 0.14);
+      --atc-primary-line: rgba(61, 91, 255, 0.22);
+    }
+    [data-theme="dark"] .atc-alert,
+    body.dark .atc-alert,
+    body.theme-dark .atc-alert {
+      background: linear-gradient(135deg, rgba(61, 91, 255, 0.1), rgba(61, 91, 255, 0.02));
+    }
+
+    /* ============================================================
+       REDUCED MOTION
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* iOS zoom prevention */
+    @media (max-width: 768px) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER SLOT -->
+  <div id="app-header"></div>
+
+  <main class="app-container atc-page">
+
+    <!-- PAGE HEAD -->
+    <div class="page-head atc-page-head" id="atcPageHead">
+      <button class="back-btn" onclick="location.href='/home.html'" aria-label="Back">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="page-head-titles">
+        <div class="page-eyebrow">Service</div>
+        <h1 class="page-title">Airtime to Cash</h1>
+      </div>
+    </div>
+
+    <!-- ALERT -->
+    <div class="atc-alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      </svg>
+      <div>
+        <strong>Message the admin first.</strong>
+        You'll get the number to send your airtime to. Don't send anywhere else.
+      </div>
+    </div>
+
+    <!-- ADMIN CARD -->
+    <div class="atc-admin">
+      <div class="atc-admin-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="atc-admin-info">
+        <div class="atc-admin-name">Albarka data ADMIN</div>
+        <div class="atc-admin-phone">09025338413</div>
+      </div>
+      <span class="atc-live"><i></i>Online</span>
+    </div>
+
+    <!-- CONTACT BUTTONS -->
+    <div class="atc-contact-row">
+      <a class="atc-btn atc-btn-wa"
+         id="waBtn"
+         href="https://wa.me/2349025338413?text=Hi%20Admin%2C%20I%20want%20to%20sell%20my%20airtime.%20Please%20send%20me%20the%20number%20to%20transfer%20to."
+         target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        <span>Chat on WhatsApp</span>
+      </a>
+
+      <a class="atc-btn atc-btn-call" href="tel:+2349025338413">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+        </svg>
+        <span>Call</span>
+      </a>
+    </div>
+
+    <!-- RATES -->
+    <div class="atc-label">Rates</div>
+
+    <div class="atc-rates">
+      <div class="atc-rate">
+        <span class="atc-badge mtn">MTN</span>
+        <span class="atc-rate-pct">90%</span>
+      </div>
+      <div class="atc-rate">
+        <span class="atc-badge airtel">AIRTEL</span>
+        <span class="atc-rate-pct">75%</span>
+      </div>
+      <div class="atc-rate">
+        <span class="atc-badge glo">GLO</span>
+        <span class="atc-rate-note">Ask admin</span>
+      </div>
+      <div class="atc-rate">
+        <span class="atc-badge t2">9MOBILE</span>
+        <span class="atc-rate-note">Ask admin</span>
+      </div>
+    </div>
+
+    <!-- PROCESS -->
+    <div class="atc-label">How it works</div>
+
+    <div class="atc-steps">
+      <div class="atc-step">
+        <div class="atc-step-num">1</div>
+        <div>
+          <div class="atc-step-title">Chat the admin</div>
+          <div class="atc-step-sub">They'll send you the number to transfer your airtime to.</div>
+        </div>
+      </div>
+      <div class="atc-step">
+        <div class="atc-step-num">2</div>
+        <div>
+          <div class="atc-step-title">Send your airtime</div>
+          <div class="atc-step-sub">Transfer to the number the admin sends you.</div>
+        </div>
+      </div>
+      <div class="atc-step">
+        <div class="atc-step-num">3</div>
+        <div>
+          <div class="atc-step-title">Get paid</div>
+          <div class="atc-step-sub">Your money lands in your bank account.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="atc-label">Your details</div>
+
+    <div class="atc-form">
+
+      <div class="atc-field">
+        <label class="atc-form-label">Network</label>
+        <div class="atc-net-row" id="networkRow">
+          <button type="button" class="atc-net" data-net="MTN"><span class="atc-net-chip mtn">MTN</span></button>
+          <button type="button" class="atc-net" data-net="AIRTEL"><span class="atc-net-chip airtel">AIRTEL</span></button>
+          <button type="button" class="atc-net" data-net="GLO"><span class="atc-net-chip glo">GLO</span></button>
+          <button type="button" class="atc-net" data-net="9MOBILE"><span class="atc-net-chip t2">9MOBILE</span></button>
+        </div>
+      </div>
+
+      <div class="atc-field">
+        <label class="atc-form-label" for="senderPhone">Airtime number</label>
+        <input type="tel" id="senderPhone" class="atc-input" placeholder="08012345678" inputmode="numeric" maxlength="11">
+      </div>
+
+      <div class="atc-field">
+        <label class="atc-form-label" for="airtimeAmount">Airtime amount (₦)</label>
+        <input type="tel" id="airtimeAmount" class="atc-input" placeholder="1000" inputmode="numeric" maxlength="7">
+        <div class="atc-payout" id="payoutPreview">
+          <span class="atc-payout-empty">Select a network and amount</span>
+        </div>
+      </div>
+
+      <div class="atc-field">
+        <label class="atc-form-label" for="bankName">Bank</label>
+        <input type="text" id="bankName" class="atc-input" placeholder="GTBank" maxlength="40">
+      </div>
+
+      <div class="atc-field">
+        <label class="atc-form-label" for="accountNumber">Account number</label>
+        <input type="tel" id="accountNumber" class="atc-input" placeholder="0123456789" inputmode="numeric" maxlength="10">
+      </div>
+
+      <div class="atc-field">
+        <label class="atc-form-label" for="accountName">Account name</label>
+        <input type="text" id="accountName" class="atc-input" placeholder="Your full name" maxlength="60">
+      </div>
+
+      <button type="button" class="atc-submit" id="sendWaBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        <span>Send to admin on WhatsApp</span>
+      </button>
+
+      <div class="atc-note">Wait for the admin's reply before sending airtime.</div>
+    </div>
+
+    <!-- INFO -->
+    <div class="atc-label">Good to know</div>
+
+    <ul class="atc-info">
+      <li>Minimum: <b>₦500</b></li>
+      <li>Payout goes to your <b>bank account</b> only</li>
+      <li>Available <b>7:00 AM – 10:00 PM</b> daily</li>
+    </ul>
+
+    <div class="atc-footer">Albarka data · Airtime to Cash</div>
+
+  </main>
+
+  <!-- SCRIPTS — order matters -->
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/api.js"></script>
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/airtime-to-cash.js"></script>
+
+  <!-- FREEZE PAGE-HEAD -->
+  <script>
+    (function () {
+      var HEADER_H = 46;
+      var GAP = 12;
+
+      function isDark() {
+        return document.body.classList.contains('dark') ||
+               document.body.classList.contains('theme-dark') ||
+               document.documentElement.dataset.theme === 'dark';
+      }
+
+      function freeze() {
+        var head = document.getElementById('atcPageHead');
+        if (!head) return;
+
+        if (head.dataset.frozen === '1') {
+          var s = document.getElementById('atcHeadSpacer');
+          if (s) {
+            var h = head.getBoundingClientRect().height || 52;
+            s.style.height = (h + GAP) + 'px';
+          }
+          return;
+        }
+
+        var spacer = document.getElementById('atcHeadSpacer');
+        if (!spacer) {
+          spacer = document.createElement('div');
+          spacer.id = 'atcHeadSpacer';
+          spacer.style.width = '100%';
+          spacer.style.pointerEvents = 'none';
+          head.parentNode.insertBefore(spacer, head.nextSibling);
+        }
+
+        var bg   = isDark() ? '#080b14' : '#f2f5ff';
+        var line = isDark() ? 'rgba(255,255,255,0.06)' : 'rgba(10,22,40,0.06)';
+
+        head.style.position      = 'fixed';
+        head.style.top           = HEADER_H + 'px';
+        head.style.left          = '0';
+        head.style.right         = '0';
+        head.style.margin        = '0';
+        head.style.padding       = '10px 20px';
+        head.style.zIndex        = '30';
+        head.style.background    = bg;
+        head.style.borderBottom  = '1px solid ' + line;
+        head.style.boxShadow     = '0 2px 8px -4px rgba(31,56,204,0.10)';
+        head.style.boxSizing     = 'border-box';
+        head.style.display       = 'flex';
+        head.style.alignItems    = 'center';
+        head.style.gap           = '10px';
+
+        requestAnimationFrame(function () {
+          var h = head.getBoundingClientRect().height || 52;
+          spacer.style.height = (h + GAP) + 'px';
+        });
+
+        head.dataset.frozen = '1';
+      }
+
+      function schedule() {
+        requestAnimationFrame(function () {
+          freeze();
+          setTimeout(freeze, 150);
+          setTimeout(freeze, 400);
+        });
+      }
+
+      window.addEventListener('load', schedule);
+      window.addEventListener('resize', schedule);
+      window.addEventListener('orientationchange', schedule);
+
+      var obs = new MutationObserver(schedule);
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      if (document.documentElement) {
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+
+      schedule();
+    })();
+  </script>
+
+  <!-- LOADING LOCK -->
+  <script>
+    (function () {
+      function lockButton(el) {
+        if (!el || el.dataset.loading === '1') return false;
+        el.dataset.loading = '1';
+        el.classList.add('loading');
+        setTimeout(function () {
+          el.dataset.loading = '0';
+          el.classList.remove('loading');
+        }, 2500);
+        return true;
+      }
+
+      var wa = document.getElementById('waBtn');
+      if (wa) {
+        wa.addEventListener('click', function (e) {
+          if (wa.dataset.loading === '1') {
+            e.preventDefault();
+            return;
+          }
+          lockButton(wa);
+        });
+      }
+
+      var submit = document.getElementById('sendWaBtn');
+      if (submit) {
+        submit.addEventListener('click', function () {
+          if (submit.dataset.loading === '1') return;
+          lockButton(submit);
+        }, true);
+      }
+    })();
+  </script>
+
+</body>
+</html>

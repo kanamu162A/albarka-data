@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Fund Wallet - Albarka Data</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/fund-wallet.css">
+  <link rel="stylesheet" href="/css/theme.css">
+</head>
+<body>
+
+  <!-- HEADER SLOT -->
+  <div id="app-header"></div>
+
+  <main class="app-container fw-page">
+
+    <!-- PAGE HEAD -->
+    <div class="page-head fw-page-head" id="fwPageHead">
+      <button class="back-btn" id="pageBackBtn" aria-label="Back">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="page-head-titles">
+        <div class="page-eyebrow">Wallet</div>
+        <h1 class="page-title">Fund Wallet</h1>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         STEP 1 — Enter amount
+         ═══════════════════════════════════════════ -->
+    <section class="fw-step" id="stepAmount">
+
+      <div class="fw-balance">
+        <div>
+          <div class="fw-balance-label">CURRENT BALANCE</div>
+          <div class="fw-balance-amount">
+            <span class="fw-currency">₦</span><span id="balanceAmount">0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fw-label">How much are you adding?</div>
+
+      <div class="fw-amount-box">
+        <span class="fw-amount-prefix">₦</span>
+        <input type="tel" id="amountInput" class="fw-amount-input" placeholder="0" inputmode="numeric" autocomplete="off">
+      </div>
+
+      <div class="fw-quick" id="quickAmounts">
+        <button type="button" class="fw-quick-btn" data-amt="1000">₦1,000</button>
+        <button type="button" class="fw-quick-btn" data-amt="2000">₦2,000</button>
+        <button type="button" class="fw-quick-btn" data-amt="5000">₦5,000</button>
+        <button type="button" class="fw-quick-btn" data-amt="10000">₦10,000</button>
+        <button type="button" class="fw-quick-btn" data-amt="20000">₦20,000</button>
+        <button type="button" class="fw-quick-btn" data-amt="50000">₦50,000</button>
+      </div>
+
+      <div class="fw-perks">
+        <span class="fw-perk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          0% fees
+        </span>
+        <span class="fw-perk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Instant
+        </span>
+        <span class="fw-perk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Secure
+        </span>
+      </div>
+
+      <button class="fw-btn-primary" id="continueBtn" disabled>Continue</button>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         STEP 2 — Pay to this account
+         ═══════════════════════════════════════════ -->
+    <section class="fw-step hidden" id="stepAccount">
+
+      <div class="fw-pay-head">
+        <div class="fw-pay-head-label">AMOUNT TO PAY</div>
+        <div class="fw-pay-head-amount">₦<span id="payAmount">0.00</span></div>
+      </div>
+
+      <div class="fw-label">Transfer to this account</div>
+
+      <div class="fw-account-card">
+        <div class="fw-acct-row">
+          <div class="fw-acct-info">
+            <div class="fw-acct-label">Bank</div>
+            <div class="fw-acct-value">Moniepoint MFB</div>
+          </div>
+        </div>
+
+        <div class="fw-acct-row highlight">
+          <div class="fw-acct-info">
+            <div class="fw-acct-label">Account Number</div>
+            <div class="fw-acct-value fw-mono" id="acctNo">6034037129</div>
+          </div>
+          <button class="fw-copy" id="copyBtn" aria-label="Copy account number">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+        </div>
+
+        <div class="fw-acct-row">
+          <div class="fw-acct-info">
+            <div class="fw-acct-label">Account Name</div>
+            <div class="fw-acct-value">Umar Mannir Abubakar</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fw-warning">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div>
+          Use your <strong>own bank account</strong>. If the name doesn't match what you registered, the deposit will be rejected.
+        </div>
+      </div>
+
+      <div class="fw-label">After payment</div>
+
+      <button class="fw-sent-toggle" id="sentToggle" type="button">
+        <span class="fw-sent-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </span>
+        <span class="fw-sent-text">
+          <strong>I have sent the money</strong>
+          <small>Tap to confirm your transfer</small>
+        </span>
+      </button>
+
+      <div class="fw-btn-row">
+        <button class="fw-btn-ghost" id="backBtn" aria-label="Back">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button class="fw-btn-primary" id="submitBtn" disabled>Confirm payment</button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         STEP 3 — Verifying
+         ═══════════════════════════════════════════ -->
+    <section class="fw-step hidden" id="stepWaiting">
+      <div class="fw-waiting">
+        <div class="fw-waiting-icon" id="waitingIcon">
+          <span class="fw-waiting-ring"></span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+
+        <div class="fw-waiting-title" id="waitingTitle">Waiting for payment</div>
+        <div class="fw-waiting-sub" id="waitingSub">We're checking your transfer. This usually takes a few seconds.</div>
+
+        <div class="fw-progress">
+          <div class="fw-progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="fw-progress-steps">
+          <div class="fw-progress-step active" id="psTransfer">
+            <span class="fw-ps-dot"></span>
+            <span>Transfer sent</span>
+          </div>
+          <div class="fw-progress-step" id="psVerify">
+            <span class="fw-ps-dot"></span>
+            <span>Verifying</span>
+          </div>
+          <div class="fw-progress-step" id="psCredited">
+            <span class="fw-ps-dot"></span>
+            <span>Credited</span>
+          </div>
+        </div>
+
+        <div class="fw-receipt">
+          <div class="fw-receipt-row">
+            <span>Amount</span>
+            <strong>₦<span id="receiptAmount">0.00</span></strong>
+          </div>
+          <div class="fw-receipt-row">
+            <span>Bank</span>
+            <strong>Moniepoint MFB</strong>
+          </div>
+          <div class="fw-receipt-row">
+            <span>Account</span>
+            <strong class="fw-mono">6034037129</strong>
+          </div>
+          <div class="fw-receipt-row">
+            <span>Status</span>
+            <strong class="fw-status-pending" id="receiptStatus">Processing</strong>
+          </div>
+        </div>
+
+        <div class="fw-msg fw-msg-success hidden" id="msgSuccess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <div>
+            <strong>Wallet credited</strong>
+            Your money is in your Albarka Data wallet.
+          </div>
+        </div>
+
+        <div class="fw-msg fw-msg-failed hidden" id="msgFailed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <div>
+            <strong>Payment not received</strong>
+            We couldn't find your transfer. Contact support if you've already sent the money.
+          </div>
+        </div>
+
+        <button class="fw-btn-primary hidden" id="tryAgainBtn">Try again</button>
+        <button class="fw-btn-secondary hidden" id="goHomeBtn">Back to home</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════ SCRIPTS — order matters ═══════════ -->
+  <!-- 1. auth-guard first: no token → /login.html, no PIN → /pin.html -->
+  <script src="/js/auth-guard.js"></script>
+
+  <!-- 2. api base -->
+  <script src="/js/api.js"></script>
+
+  <!-- 3. page logic -->
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/fund-wallet.js"></script>
+
+  <!-- Freeze page-head -->
+  <script>
+    (function () {
+      var HEADER_H = 46;
+      var GAP = 12;
+
+      function isDark() {
+        return document.body.classList.contains('dark') ||
+               document.body.classList.contains('theme-dark') ||
+               document.documentElement.dataset.theme === 'dark';
+      }
+
+      function freeze() {
+        var head = document.getElementById('fwPageHead');
+        if (!head) return;
+
+        if (head.dataset.frozen === '1') {
+          var s = document.getElementById('fwHeadSpacer');
+          if (s) {
+            var h = head.getBoundingClientRect().height || 52;
+            s.style.height = (h + GAP) + 'px';
+          }
+          return;
+        }
+
+        var spacer = document.getElementById('fwHeadSpacer');
+        if (!spacer) {
+          spacer = document.createElement('div');
+          spacer.id = 'fwHeadSpacer';
+          spacer.style.width = '100%';
+          spacer.style.pointerEvents = 'none';
+          head.parentNode.insertBefore(spacer, head.nextSibling);
+        }
+
+        var bg   = isDark() ? '#0d0f0e' : '#f7f9f8';
+        var line = isDark() ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+
+        head.style.position      = 'fixed';
+        head.style.top           = HEADER_H + 'px';
+        head.style.left          = '0';
+        head.style.right         = '0';
+        head.style.margin        = '0';
+        head.style.padding       = '10px 20px';
+        head.style.zIndex        = '30';
+        head.style.background    = bg;
+        head.style.borderBottom  = '1px solid ' + line;
+        head.style.boxShadow     = '0 2px 8px -4px rgba(0,0,0,0.08)';
+        head.style.boxSizing     = 'border-box';
+        head.style.display       = 'flex';
+        head.style.alignItems    = 'center';
+        head.style.gap           = '10px';
+
+        requestAnimationFrame(function () {
+          var h = head.getBoundingClientRect().height || 52;
+          spacer.style.height = (h + GAP) + 'px';
+        });
+
+        head.dataset.frozen = '1';
+      }
+
+      function schedule() {
+        requestAnimationFrame(function () {
+          freeze();
+          setTimeout(freeze, 150);
+          setTimeout(freeze, 400);
+        });
+      }
+
+      window.addEventListener('load', schedule);
+      window.addEventListener('resize', schedule);
+      window.addEventListener('orientationchange', schedule);
+
+      var obs = new MutationObserver(schedule);
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      if (document.documentElement) {
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+
+      schedule();
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>Albarka data — Electricity</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/menu.css">
+
+  <style>
+    :root {
+      --elx-blue: #2563eb;
+      --elx-blue-dk: #1d4ed8;
+      --elx-blue-soft: #eff6ff;
+      --elx-green: #059669;
+      --elx-green-dk: #047857;
+      --elx-green-soft: #ecfdf5;
+      --elx-green-line: #a7f3d0;
+      --elx-red: #dc2626;
+      --elx-red-soft: #fef2f2;
+      --elx-red-line: #fecaca;
+      --elx-amber: #d97706;
+      --elx-amber-soft: #fffbeb;
+      --elx-amber-line: #fde68a;
+      --elx-ink: #0f172a;
+      --elx-ink-2: #1e293b;
+      --elx-muted: #64748b;
+      --elx-muted-2: #94a3b8;
+      --elx-line: #e2e8f0;
+      --elx-line-2: #f1f5f9;
+      --elx-bg: #f1f5f9;
+      --elx-card: #ffffff;
+      --elx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body.elx-body {
+      width: 100%;
+      max-width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    body.elx-body {
+      background: var(--elx-bg);
+      color: var(--elx-ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #app-header {
+      flex-shrink: 0;
+      width: 100%;
+      z-index: 50;
+    }
+
+    .elx-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--elx-bg);
+      overflow: hidden;
+    }
+
+    @media (min-width: 540px) {
+      body.elx-body { background: #e2e8f0; }
+      .elx-shell {
+        box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 25px 50px -12px rgba(15,23,42,.15);
+      }
+    }
+
+    .elx-hdr {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px 12px;
+      padding-top: max(10px, env(safe-area-inset-top, 0px));
+      flex-shrink: 0;
+      background: var(--elx-bg);
+      position: relative;
+      z-index: 40;
+    }
+    .elx-hdr-back {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #fff; border: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: transform .1s var(--elx-ease);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      justify-self: start;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .elx-hdr-back:active { transform: scale(.9); background: #f1f5f9; }
+    .elx-hdr-back svg { width: 18px; height: 18px; color: var(--elx-ink); pointer-events: none; }
+
+    .elx-hdr-info { text-align: center; min-width: 0; }
+    .elx-hdr-info .eyebrow {
+      font-size: 9.5px; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: .14em;
+      font-weight: 600; margin-bottom: 2px;
+    }
+    .elx-hdr-info .title {
+      font-size: 17px; font-weight: 700; color: #0f172a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      letter-spacing: -.02em; line-height: 1.2;
+    }
+
+    .elx-hdr-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px rgba(5, 150, 105, .28);
+      justify-self: end;
+    }
+    .elx-hdr-icon svg { width: 18px; height: 18px; }
+
+    .elx-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 4px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 380px) {
+      .elx-main { padding-left: 12px; padding-right: 12px; }
+    }
+
+    .elx-scroll-region {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+    #prodList, #discoList {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .elx-card {
+      background: var(--elx-card);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .elx-card.tight { padding: 14px 15px; }
+
+    .elx-label {
+      font-size: 10.5px; color: var(--elx-muted-2);
+      text-transform: uppercase; letter-spacing: .1em;
+      font-weight: 650; margin-bottom: 10px;
+    }
+
+    .elx-row {
+      display: flex; align-items: center; gap: 12px;
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px 14px 14px;
+      cursor: pointer;
+      transition: transform .16s var(--elx-ease), box-shadow .22s, border-color .16s;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035), 0 4px 12px -4px rgba(15, 23, 42, 0.07);
+      width: 100%;
+      box-sizing: border-box;
+      -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .elx-row:active { transform: scale(.985); border-color: rgba(5, 150, 105, 0.4); }
+
+    @media (hover: hover) {
+      .elx-row:hover {
+        border-color: rgba(5, 150, 105, 0.28);
+        box-shadow: 0 8px 22px -8px rgba(5, 150, 105, 0.16), 0 2px 6px rgba(15,23,42,.04);
+        transform: translateY(-2px);
+      }
+    }
+
+    .elx-logo {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .elx-logo img { width: 100%; height: 100%; object-fit: contain; padding: 6px; background: #fff; }
+    .elx-logo .ini {
+      font-weight: 700; font-size: 11px; letter-spacing: 0.15px;
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+    }
+    .elx-logo.ini-yola   { background: linear-gradient(145deg, #ef4444, #dc2626); }
+    .elx-logo.ini-ph     { background: linear-gradient(145deg, #0ea5e9, #0284c7); }
+    .elx-logo.ini-kano   { background: linear-gradient(145deg, #0ea5e9, #0284c7); }
+    .elx-logo.ini-kaduna { background: linear-gradient(145deg, #22c55e, #16a34a); }
+    .elx-logo.ini-jos    { background: linear-gradient(145deg, #f59e0b, #d97706); }
+    .elx-logo.ini-ikeja  { background: linear-gradient(145deg, #1e293b, #0f172a); }
+    .elx-logo.ini-ibadan { background: linear-gradient(145deg, #f97316, #ea580c); }
+    .elx-logo.ini-abuja  { background: linear-gradient(145deg, #6366f1, #4f46e5); }
+    .elx-logo.ini-eko    { background: linear-gradient(145deg, #14b8a6, #0d9488); }
+    .elx-logo.ini-enugu  { background: linear-gradient(145deg, #8b5cf6, #7c3aed); }
+    .elx-logo.ini-benin  { background: linear-gradient(145deg, #eab308, #ca8a04); }
+    .elx-logo.ini-aba    { background: linear-gradient(145deg, #ec4899, #db2777); }
+    .elx-logo.ini-default{ background: linear-gradient(145deg, #64748b, #475569); }
+
+    .elx-info { flex: 1; min-width: 0; }
+    .elx-info .name {
+      font-size: 13px; font-weight: 650; color: #0f172a;
+      margin-bottom: 2px; letter-spacing: -.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+    .elx-info .meta { font-size: 11.5px; color: #94a3b8; font-weight: 450; }
+    .elx-chev { width: 16px; height: 16px; color: #cbd5e1; flex-shrink: 0; transition: color .15s, transform .15s; }
+    .elx-row:active .elx-chev { color: var(--elx-green); transform: translateX(2px); }
+
+    .elx-prod {
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform .16s var(--elx-ease), border-color .16s, box-shadow .22s;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035), 0 4px 12px -4px rgba(15, 23, 42, 0.07);
+      width: 100%;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .elx-prod:active { transform: scale(.985); border-color: var(--elx-green); }
+
+    @media (hover: hover) {
+      .elx-prod:hover {
+        border-color: rgba(37, 99, 235, 0.28);
+        box-shadow: 0 8px 22px -8px rgba(37, 99, 235, 0.14), 0 2px 6px rgba(15,23,42,.04);
+        transform: translateY(-2px);
+      }
+    }
+
+    .elx-prod-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .elx-prod-top .elx-logo { width: 40px; height: 40px; border-radius: 50%; }
+    .elx-prod-name { flex: 1; min-width: 0; }
+    .elx-prod-name .n {
+      font-size: 13.5px; font-weight: 650; color: var(--elx-ink);
+      margin-bottom: 2px; letter-spacing: -.015em; line-height: 1.25;
+    }
+    .elx-prod-name .p {
+      font-size: 11px; color: var(--elx-muted); font-weight: 500;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .elx-prod-name .tag {
+      display: inline-flex; align-items: center;
+      font-size: 10px; font-weight: 650;
+      color: var(--elx-green-dk);
+      background: var(--elx-green-soft);
+      border: 1px solid var(--elx-green-line);
+      padding: 2px 8px; border-radius: 6px;
+      margin-top: 6px; letter-spacing: .02em;
+    }
+    .elx-prod-desc {
+      font-size: 12px; color: var(--elx-muted); font-weight: 450;
+      margin-bottom: 12px; line-height: 1.45;
+    }
+    .elx-prod-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid var(--elx-line-2);
+    }
+    .elx-prod-status {
+      font-size: 10.5px; font-weight: 650; color: var(--elx-green);
+      text-transform: uppercase; letter-spacing: .05em;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .elx-prod-status::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--elx-green);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, .18);
+    }
+    .elx-prod-buy {
+      background: var(--elx-blue); color: #fff; border: 0;
+      padding: 7px 16px; border-radius: 9px;
+      font-size: 12px; font-weight: 650;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, .22);
+    }
+    .elx-prod-buy:active { transform: scale(.96); }
+
+    .elx-input-row {
+      display: flex; gap: 10px; align-items: stretch;
+      width: 100%;
+    }
+    .elx-meter-wrap { position: relative; flex: 1; min-width: 0; }
+
+    .elx-input {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid rgba(15, 23, 42, 0.1);
+      color: var(--elx-ink);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 16px !important;
+      min-height: 48px;
+      outline: none;
+      font-family: inherit;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15,23,42,.03);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .elx-input::placeholder { color: var(--elx-muted-2); font-weight: 500; }
+    .elx-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .12), 0 1px 2px rgba(15,23,42,.04);
+    }
+    .elx-input:disabled { background: #f8fafc; color: var(--elx-muted); cursor: not-allowed; }
+
+    .elx-pick-btn {
+      padding: 0 14px;
+      min-height: 48px;
+      border: 1.5px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      background: #fff; color: var(--elx-ink);
+      font-weight: 650; font-size: 12.5px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap; font-family: inherit;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .elx-pick-btn:active { transform: scale(.97); }
+    .elx-pick-btn svg { width: 15px; height: 15px; color: var(--elx-muted); }
+
+    .elx-recent-drop {
+      display: none;
+      position: absolute;
+      left: 0; right: 0;
+      top: calc(100% + 6px);
+      z-index: 50;
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      box-shadow:
+        0 4px 6px -2px rgba(15, 23, 42, 0.06),
+        0 12px 28px -8px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      max-height: min(240px, 42vh);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .elx-recent-drop.open { display: block; }
+
+    .elx-recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .12s;
+    }
+    .elx-recent-item:last-child { border-bottom: none; }
+    .elx-recent-item:active,
+    .elx-recent-item:hover { background: #f8fafc; }
+    .elx-recent-item .ri-num {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .elx-recent-item .ri-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+    .elx-recent-item .ri-x {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .elx-recent-item .ri-x:hover { background: #fef2f2; color: #dc2626; }
+    .elx-recent-foot {
+      padding: 8px 12px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .elx-recent-foot button {
+      border: none; background: none;
+      font-size: 11.5px; font-weight: 650;
+      color: #64748b; cursor: pointer;
+      font-family: inherit; padding: 4px 6px;
+    }
+
+    .elx-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: .01em;
+      transition: transform .12s, opacity .15s, box-shadow .2s, background .15s;
+      border: 1px solid transparent;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .elx-btn.blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #fff;
+      border-color: rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 14px -2px rgba(37, 99, 235, .35), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .elx-btn.green {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border-color: rgba(5, 150, 105, 0.35);
+      box-shadow: 0 4px 14px -2px rgba(5, 150, 105, .32), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .elx-btn.ghost {
+      background: #fff;
+      border: 1.5px solid rgba(15, 23, 42, 0.1);
+      color: var(--elx-ink);
+      box-shadow: 0 1px 3px rgba(15,23,42,.04);
+    }
+    .elx-btn:active:not(:disabled) { transform: scale(.98); }
+    .elx-btn:disabled { opacity: .42; cursor: not-allowed; box-shadow: none !important; }
+
+    .elx-verified-banner {
+      background: linear-gradient(145deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(5, 150, 105, .22);
+      animation: elx-pop .28s var(--elx-ease);
+    }
+    @keyframes elx-pop {
+      from { opacity: 0; transform: translateY(-8px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .elx-verified-banner .vb-icon {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+      border: 2px solid rgba(255,255,255,.25);
+    }
+    .elx-verified-banner .vb-icon svg { width: 26px; height: 26px; color: #fff; }
+    .elx-verified-banner .vb-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; letter-spacing: -.015em; }
+    .elx-verified-banner .vb-sub   { font-size: 12.5px; opacity: .92; font-weight: 500; line-height: 1.5; }
+
+    .elx-details-label {
+      font-size: 10.5px; color: var(--elx-muted-2);
+      text-transform: uppercase; letter-spacing: .12em;
+      font-weight: 700; margin: 4px 0 10px; padding-left: 2px;
+    }
+    .elx-kv {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 14px; padding: 11px 0;
+      border-bottom: 1px solid var(--elx-line-2);
+      font-size: 13.5px;
+    }
+    .elx-kv:last-child { border-bottom: 0; padding-bottom: 0; }
+    .elx-kv:first-child { padding-top: 0; }
+    .elx-kv .k { color: var(--elx-muted); font-weight: 500; flex-shrink: 0; }
+    .elx-kv .v {
+      font-weight: 650; text-align: right; color: var(--elx-ink);
+      word-break: break-word; flex: 1; min-width: 0; letter-spacing: -.01em;
+    }
+
+    .elx-confirm-product {
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.04), 0 4px 12px -4px rgba(15,23,42,.06);
+    }
+    .elx-confirm-product .cp-logo {
+      width: 44px; height: 44px; border-radius: 12px; overflow: hidden;
+      flex-shrink: 0; background: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .elx-confirm-product .cp-logo img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .elx-confirm-product .cp-info { flex: 1; min-width: 0; }
+    .elx-confirm-product .cp-name {
+      font-size: 13.5px; font-weight: 700; color: #0f172a;
+      letter-spacing: -.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .elx-confirm-product .cp-badge {
+      display: inline-flex; align-items: center; margin-top: 3px;
+      font-size: 9.5px; font-weight: 650; color: #64748b;
+      background: #f1f5f9; border-radius: 5px; padding: 2px 7px;
+      letter-spacing: .02em; text-transform: uppercase;
+    }
+    .elx-confirm-product .cp-amount {
+      font-size: 15px; font-weight: 800; color: #0f172a;
+      letter-spacing: -.02em; flex-shrink: 0;
+    }
+    .elx-section-label {
+      font-size: 10.5px; font-weight: 700; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: .12em;
+      margin: 6px 0 8px 2px;
+    }
+    .elx-purchasing-for {
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.04), 0 4px 12px -4px rgba(15,23,42,.06);
+    }
+    .elx-purchasing-for .pf-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #eff6ff; color: #2563eb;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .elx-purchasing-for .pf-icon svg { width: 18px; height: 18px; }
+    .elx-purchasing-for .pf-label {
+      font-size: 10.5px; color: #94a3b8; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      margin-bottom: 2px;
+    }
+    .elx-purchasing-for .pf-meter {
+      font-size: 14px; font-weight: 700; color: #0f172a;
+      letter-spacing: -.01em;
+    }
+
+    .elx-pay-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 340px) {
+      .elx-pay-methods { grid-template-columns: 1fr; }
+    }
+    .elx-pay-method {
+      background: #fff;
+      border: 1.5px solid rgba(15, 23, 42, 0.09);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 100px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 5px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.04);
+      transition: border-color .15s, box-shadow .2s;
+    }
+    .elx-pay-method.selected {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12), 0 4px 12px rgba(37,99,235,.1);
+    }
+    .elx-pay-method.disabled { opacity: .55; cursor: not-allowed; }
+    .elx-pay-method .pm-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 4px;
+    }
+    .elx-pay-method .pm-icon.wallet { background: #fee2e2; color: #dc2626; }
+    .elx-pay-method .pm-icon.invoice { background: #f1f5f9; color: #64748b; }
+    .elx-pay-method .pm-icon svg { width: 20px; height: 20px; }
+    .elx-pay-method .pm-name { font-size: 12.5px; font-weight: 700; color: #0f172a; }
+    .elx-pay-method .pm-bal  { font-size: 11.5px; font-weight: 650; color: #0f172a; }
+    .elx-pay-method .pm-status {
+      font-size: 10.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .elx-pay-method .pm-status.low  { color: #dc2626; }
+    .elx-pay-method .pm-status.ok   { color: #059669; }
+    .elx-pay-method .pm-status.soon { color: #94a3b8; }
+    .elx-pay-method .pm-status .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    .elx-total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 4px 14px;
+    }
+    .elx-total-row .t-label { font-size: 13px; font-weight: 600; color: #64748b; }
+    .elx-total-row .t-amount {
+      font-size: 18px; font-weight: 800; color: #0f172a;
+      letter-spacing: -.02em;
+    }
+    .elx-btn.pay-now {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: 1px solid rgba(5, 150, 105, 0.35);
+      box-shadow: 0 6px 18px -4px rgba(5, 150, 105, .4), inset 0 1px 0 rgba(255,255,255,.2);
+      padding: 16px 18px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .elx-schedule {
+      text-align: center; margin-top: 12px;
+      font-size: 12.5px; font-weight: 600; color: #64748b;
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px;
+    }
+    .elx-schedule svg { width: 15px; height: 15px; }
+
+    .elx-update { padding-top: 0; }
+    .elx-update-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .elx-update-head .uh-title {
+      font-size: 10.5px; font-weight: 600; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: .14em;
+    }
+    .elx-update-head .uh-close {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: transparent; border: 0;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #94a3b8;
+    }
+    .elx-update-head .uh-close:hover { background: #f1f5f9; }
+    .elx-update-head .uh-close svg { width: 16px; height: 16px; }
+
+    .elx-status-card {
+      border-radius: 14px;
+      padding: 16px 14px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 1px solid;
+    }
+    .elx-status-card.processing { background: linear-gradient(180deg, #fef9e7 0%, #fdf3d3 100%); border-color: #fde68a; }
+    .elx-status-card.success    { background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0; }
+    .elx-status-card.failed     { background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%); border-color: #fecaca; }
+
+    .elx-status-icon {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 8px;
+    }
+    .elx-status-card.processing .elx-status-icon { background: #fef3c7; color: #d97706; border: 1.5px solid #fde68a; }
+    .elx-status-card.success .elx-status-icon    { background: #d1fae5; color: #059669; border: 1.5px solid #a7f3d0; }
+    .elx-status-card.failed .elx-status-icon     { background: #fee2e2; color: #dc2626; border: 1.5px solid #fecaca; }
+    .elx-status-icon svg { width: 17px; height: 17px; }
+    .elx-status-card .sc-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; letter-spacing: -.02em; }
+    .elx-status-card.processing .sc-title { color: #92400e; }
+    .elx-status-card.success .sc-title    { color: #065f46; }
+    .elx-status-card.failed .sc-title     { color: #991b1b; }
+    .elx-status-card .sc-sub { font-size: 11px; font-weight: 500; opacity: .85; }
+    .elx-status-card.processing .sc-sub { color: #a16207; }
+    .elx-status-card.success .sc-sub    { color: #047857; }
+    .elx-status-card.failed .sc-sub     { color: #b91c1c; }
+
+    .elx-tracker {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin: 4px 0 12px;
+      padding: 0 4px;
+    }
+    .elx-tracker-step {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 5px;
+      position: relative;
+    }
+    .elx-tracker-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; border: 2px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 2;
+    }
+    .elx-tracker-dot svg { width: 10px; height: 10px; color: #fff; opacity: 0; }
+    .elx-tracker-step.done .elx-tracker-dot {
+      background: #059669; border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, .12);
+    }
+    .elx-tracker-step.done .elx-tracker-dot svg { opacity: 1; }
+    .elx-tracker-step.active .elx-tracker-dot {
+      background: #f59e0b; border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, .18);
+      animation: elx-pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes elx-pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
+    }
+    .elx-tracker-step .ts-label {
+      font-size: 9.5px; font-weight: 600; color: #64748b;
+      text-align: center; white-space: nowrap;
+    }
+    .elx-tracker-step.done .ts-label   { color: #059669; font-weight: 700; }
+    .elx-tracker-step.active .ts-label { color: #d97706; font-weight: 700; }
+    .elx-tracker-step:not(:last-child)::before {
+      content: ''; position: absolute;
+      top: 8px; left: 50%; width: 100%; height: 2px;
+      background: #e2e8f0; z-index: 1;
+    }
+    .elx-tracker-step.done:not(:last-child)::before { background: #059669; }
+    .elx-tracker-step.active:not(:last-child)::before {
+      background: linear-gradient(90deg, #059669 0%, #059669 50%, #e2e8f0 50%);
+    }
+
+    .elx-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .elx-info-cell {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .elx-info-cell .ic-label {
+      font-size: 9px; color: #94a3b8; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .1em;
+      margin-bottom: 3px;
+    }
+    .elx-info-cell .ic-value {
+      font-size: 12.5px; font-weight: 600; color: #0f172a;
+      letter-spacing: -.005em; word-break: break-word;
+    }
+
+    .elx-remark {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .elx-remark .rk-label {
+      font-size: 9px; color: #94a3b8; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .1em;
+      margin-bottom: 4px;
+    }
+    .elx-remark .rk-text {
+      font-size: 11.5px; color: #334155; line-height: 1.45;
+      padding-right: 26px; font-weight: 400;
+      word-break: break-word;
+    }
+    .elx-remark .rk-copy {
+      position: absolute; right: 8px; bottom: 8px;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: #fff; border: 1px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #64748b;
+    }
+    .elx-remark .rk-copy.copied { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+    .elx-remark .rk-copy svg { width: 12px; height: 12px; }
+
+    .elx-action-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .elx-action-btn {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-weight: 600; font-size: 12px;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.03);
+    }
+    .elx-action-btn:active { transform: scale(.98); }
+    .elx-action-btn svg { width: 13px; height: 13px; color: #64748b; }
+
+    .elx-refresh-btn {
+      width: 100%;
+      background: #eff6ff; color: #2563eb;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit; font-weight: 600; font-size: 12px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .elx-refresh-btn:active { transform: scale(.985); }
+    .elx-refresh-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .elx-refresh-btn svg { width: 13px; height: 13px; }
+    .elx-refresh-btn.spinning svg { animation: elx-r 1s linear infinite; }
+
+    .elx-done-btn {
+      width: 100%;
+      background: #dc2626; color: #fff; border: 0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-family: inherit; font-weight: 700; font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, .22);
+    }
+    .elx-done-btn:active { transform: scale(.985); }
+
+    .elx-countdown {
+      text-align: center; font-size: 10.5px;
+      color: #94a3b8; font-weight: 500;
+      margin-top: 8px;
+    }
+
+    .elx-token {
+      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1.5px dashed #34d399;
+      border-radius: 10px;
+      padding: 12px 12px;
+      margin: 0 0 10px;
+      text-align: center;
+      animation: elx-pop .28s var(--elx-ease);
+    }
+    .elx-token .lbl {
+      font-size: 9px; font-weight: 600; color: #047857;
+      text-transform: uppercase; letter-spacing: .1em;
+      margin-bottom: 6px;
+    }
+    .elx-token .tok {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 15px; font-weight: 700;
+      letter-spacing: 1.5px; color: #065f46;
+      word-break: break-all; line-height: 1.35;
+    }
+    .elx-token .units { color: #047857; font-size: 10.5px; margin-top: 4px; font-weight: 600; }
+    .elx-token .tk-copy {
+      margin-top: 8px;
+      background: var(--elx-green); border: 0; color: #fff;
+      padding: 7px 16px; border-radius: 8px;
+      font-size: 11px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .elx-token .tk-copy:active { transform: scale(.96); }
+
+    .elx-alert {
+      padding: 12px 14px; border-radius: 11px;
+      font-size: 13px; margin-top: 10px;
+      font-weight: 550; line-height: 1.5;
+      display: flex; align-items: flex-start; gap: 9px;
+    }
+    .elx-alert.err  { background: var(--elx-red-soft);   border: 1px solid var(--elx-red-line);   color: #991b1b; }
+    .elx-alert.warn { background: var(--elx-amber-soft); border: 1px solid var(--elx-amber-line); color: #92400e; }
+    .elx-alert.ok   { background: var(--elx-green-soft); border: 1px solid var(--elx-green-line); color: #065f46; }
+
+    .elx-spin {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: elx-r .7s linear infinite;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .elx-alert.ok .elx-spin,
+    .elx-alert.warn .elx-spin { border-color: rgba(6,95,70,.25); border-top-color: #065f46; }
+    .elx-alert.err .elx-spin { border-color: rgba(153,27,27,.3); border-top-color: #991b1b; }
+    @keyframes elx-r { to { transform: rotate(360deg); } }
+
+    .elx-skel {
+      background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+      background-size: 200% 100%;
+      animation: elx-shim 1.4s infinite;
+      border-radius: 8px;
+    }
+    @keyframes elx-shim {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .elx-hidden { display: none !important; }
+    .elx-muted  { color: var(--elx-muted); font-size: 13px; }
+    .elx-mb-0   { margin-bottom: 0 !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .elx-row, .elx-prod, .elx-btn, .elx-hdr-back, .elx-verified-banner,
+      .elx-token, .elx-tracker-step.active .elx-tracker-dot {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    .elx-main::-webkit-scrollbar { width: 6px; }
+    .elx-main::-webkit-scrollbar-track { background: transparent; }
+    .elx-main::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.15);
+      border-radius: 3px;
+    }
+    .elx-main::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.25); }
+  </style>
+</head>
+<body class="home elx-body">
+
+  <div id="app-header"></div>
+
+  <div class="elx-shell">
+
+    <div class="elx-hdr">
+      <button class="elx-hdr-back" id="btnBack" aria-label="Back" type="button">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="elx-hdr-info">
+        <div class="eyebrow" id="hdrEyebrow">SERVICE</div>
+        <div class="title" id="hdrTitle">Electricity</div>
+      </div>
+      <div class="elx-hdr-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+    </div>
+
+    <div class="elx-main" id="elxMain">
+
+      <div id="step1">
+        <div class="elx-scroll-region" id="discoList">
+          <div class="elx-row"><div class="elx-skel" style="width:48px;height:48px;border-radius:13px;"></div><div style="flex:1"><div class="elx-skel" style="width:65%;height:14px;margin-bottom:8px;"></div><div class="elx-skel" style="width:35%;height:11px;"></div></div></div>
+          <div class="elx-row"><div class="elx-skel" style="width:48px;height:48px;border-radius:13px;"></div><div style="flex:1"><div class="elx-skel" style="width:55%;height:14px;margin-bottom:8px;"></div><div class="elx-skel" style="width:30%;height:11px;"></div></div></div>
+          <div class="elx-row"><div class="elx-skel" style="width:48px;height:48px;border-radius:13px;"></div><div style="flex:1"><div class="elx-skel" style="width:60%;height:14px;margin-bottom:8px;"></div><div class="elx-skel" style="width:32%;height:11px;"></div></div></div>
+          <div class="elx-row"><div class="elx-skel" style="width:48px;height:48px;border-radius:13px;"></div><div style="flex:1"><div class="elx-skel" style="width:50%;height:14px;margin-bottom:8px;"></div><div class="elx-skel" style="width:28%;height:11px;"></div></div></div>
+        </div>
+      </div>
+
+      <div id="step2" class="elx-hidden">
+        <div class="elx-scroll-region" id="prodList"></div>
+      </div>
+
+      <div id="step3" class="elx-hidden">
+        <div class="elx-card tight" id="summaryCard">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="elx-logo" id="sumLogo"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:750;color:var(--elx-ink);letter-spacing:-.015em;" id="sumName">—</div>
+              <div style="font-size:12px;color:var(--elx-muted);font-weight:550;text-transform:uppercase;letter-spacing:.04em;margin-top:3px;" id="sumProvider">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="elx-card">
+          <div class="elx-label">Customer ID</div>
+          <div class="elx-input-row">
+            <div class="elx-meter-wrap">
+              <input id="meter" class="elx-input" type="tel" inputmode="numeric" placeholder="Enter customer ID" maxlength="13" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <div class="elx-recent-drop" id="recentDrop" role="listbox" aria-label="Recent meters">
+                <div id="recentMeterList"></div>
+                <div class="elx-recent-foot"><button type="button" id="clearRecentMeters">Clear recent</button></div>
+              </div>
+            </div>
+            <button class="elx-pick-btn" id="btnPick" title="Pick from contacts" type="button">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              Pick
+            </button>
+          </div>
+          <div id="verifyMsg"></div>
+        </div>
+
+        <div id="verifiedBlock" class="elx-hidden">
+          <div class="elx-verified-banner">
+            <div class="vb-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <div class="vb-title">Verified Successfully</div>
+            <div class="vb-sub">Customer information has been confirmed</div>
+          </div>
+
+          <div class="elx-details-label">Customer Details</div>
+          <div class="elx-card">
+            <div class="elx-kv"><span class="k">Service Name</span><span class="v" id="dService">—</span></div>
+            <div class="elx-kv"><span class="k">Customer Id</span><span class="v" id="dId">—</span></div>
+            <div class="elx-kv"><span class="k">Customer Name</span><span class="v" id="dName">—</span></div>
+            <div class="elx-kv"><span class="k">Customer Address</span><span class="v" id="dAddr">—</span></div>
+            <div class="elx-kv" id="dArrearsRow" style="display:none;"><span class="k">Arrears</span><span class="v" id="dArrears">—</span></div>
+          </div>
+
+          <div class="elx-card">
+            <div class="elx-label">Amount (₦)</div>
+            <input id="amount" class="elx-input" type="tel" inputmode="numeric" placeholder="0" autocomplete="off" />
+            <div id="amountMsg" class="elx-muted" style="margin-top:12px;"></div>
+          </div>
+
+          <button class="elx-btn green" id="btnPay" disabled type="button">Pay</button>
+        </div>
+
+        <button class="elx-btn blue" id="btnVerify" style="margin-top:12px;" disabled type="button">Verify Customer</button>
+      </div>
+
+      <div id="step4" class="elx-hidden">
+        <div class="elx-confirm-product" id="confirmProduct">
+          <div class="cp-logo" id="cLogo"></div>
+          <div class="cp-info">
+            <div class="cp-name" id="cProductName">—</div>
+            <div class="cp-badge" id="cDiscoBadge">—</div>
+          </div>
+          <div class="cp-amount" id="cAmountTop">—</div>
+        </div>
+
+        <div class="elx-section-label">Purchasing for</div>
+        <div class="elx-purchasing-for">
+          <div class="pf-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          <div>
+            <div class="pf-label">Meter number</div>
+            <div class="pf-meter" id="cMeter">—</div>
+          </div>
+        </div>
+
+        <div class="elx-section-label">Payment method</div>
+        <div class="elx-pay-methods">
+          <div class="elx-pay-method selected" id="payWallet" data-method="wallet">
+            <div class="pm-icon wallet">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            </div>
+            <div class="pm-name">Wallet</div>
+            <div class="pm-bal" id="walletBal">—</div>
+            <div class="pm-status" id="walletStatus"></div>
+          </div>
+          <div class="elx-pay-method disabled" id="payInvoice" data-method="invoice">
+            <div class="pm-icon invoice">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div class="pm-name">Invoice</div>
+            <div class="pm-status soon"><span class="dot"></span> Coming soon</div>
+          </div>
+        </div>
+
+        <div class="elx-total-row">
+          <span class="t-label">Total Amount</span>
+          <span class="t-amount" id="cAmount">—</span>
+        </div>
+
+        <div id="payMsg"></div>
+        <button class="elx-btn pay-now" id="btnConfirm" type="button">Pay Now</button>
+        <div class="elx-schedule">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Schedule
+        </div>
+
+        <span id="cDisco" class="elx-hidden">—</span>
+        <span id="cType" class="elx-hidden">—</span>
+        <span id="cName" class="elx-hidden">—</span>
+        <div id="walletCard" class="elx-hidden"></div>
+      </div>
+
+      <div id="step5" class="elx-hidden">
+        <div class="elx-update">
+
+          <div class="elx-update-head">
+            <div class="uh-title">Purchase Update</div>
+            <button class="uh-close" id="btnUpdateClose" aria-label="Close" type="button">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="elx-status-card processing" id="statusCard">
+            <div class="elx-status-icon" id="statusIcon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="sc-title" id="statusTitle">processing</div>
+            <div class="sc-sub" id="statusSub">in progress</div>
+          </div>
+
+          <div class="elx-tracker" id="tracker">
+            <div class="elx-tracker-step done" data-step="1">
+              <div class="elx-tracker-dot"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+              <div class="ts-label">Submitted</div>
+            </div>
+            <div class="elx-tracker-step active" data-step="2">
+              <div class="elx-tracker-dot"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+              <div class="ts-label">Processing</div>
+            </div>
+            <div class="elx-tracker-step" data-step="3">
+              <div class="elx-tracker-dot"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+              <div class="ts-label">Completed</div>
+            </div>
+          </div>
+
+          <div id="tokenBlock" class="elx-hidden"></div>
+
+          <div class="elx-info-grid">
+            <div class="elx-info-cell"><div class="ic-label">Product</div><div class="ic-value" id="infoProduct">—</div></div>
+            <div class="elx-info-cell"><div class="ic-label">Amount</div><div class="ic-value" id="infoAmount">—</div></div>
+          </div>
+
+          <div class="elx-remark">
+            <div class="rk-label">Remark</div>
+            <div class="rk-text" id="infoRemark">—</div>
+            <button class="rk-copy" id="btnCopyRemark" aria-label="Copy remark" type="button">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </button>
+          </div>
+
+          <div class="elx-action-row">
+            <button class="elx-action-btn" id="btnShare" type="button">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342A3 3 0 106.316 10.658m2.368 2.684a3 3 0 100 2.316m0 0l6.632 3.684a3 3 0 100-2.684m0 0l-6.632-3.684"/></svg>
+              Share
+            </button>
+            <button class="elx-action-btn" id="btnPrint" type="button">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V4a1 1 0 011-1h10a1 1 0 011 1v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
+              Print
+            </button>
+          </div>
+
+          <button class="elx-refresh-btn" id="btnRefresh" type="button">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span id="refreshLabel">Refresh Status</span>
+          </button>
+
+          <button class="elx-done-btn" id="btnDone" type="button">Done</button>
+
+          <div class="elx-countdown" id="countdown" style="display:none;">
+            returning to home in <span id="countdownSec">4</span>s...
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/api.js"></script>
+  <script type="module" src="/js/components.js"></script>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var API = '/api/v1/electricity';
+    var WALLET_API = '/api/v1/wallet';
+    var TOKEN_KEYS = ['token','authToken','access_token','accessToken','Albarka data_token','jwt'];
+    var DISCOUNT_RATE = 0.01;
+    var AUTO_RETURN_SECONDS = 4;
+
+    // Inline SVG placeholder for PHED (used as ultimate fallback before initials)
+    var PHED_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<circle cx="32" cy="32" r="30" fill="#0284c7"/>' +
+      '<path d="M20 20h12a8 8 0 010 16h-6v8h-6V20zm6 6v4h6a2 2 0 000-4h-6z" fill="#fff"/>' +
+      '<circle cx="44" cy="24" r="3" fill="#fbbf24"/>' +
+      '</svg>'
+    );
+
+    var DISCO_LOGOS = {
+      'Aba Power': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/abapower.png'], cls: 'ini-aba', short: 'ABA' },
+      'Abuja Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/aedc.png','https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/aedc.jpeg'], cls: 'ini-abuja', short: 'AEDC' },
+      'Benin Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/bedc.png'], cls: 'ini-benin', short: 'BEDC' },
+      'Eko Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/ekedc.png'], cls: 'ini-eko', short: 'EKEDC' },
+      'Enugu Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/eedc.png'], cls: 'ini-enugu', short: 'EEDC' },
+      'Ibadan Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/ibedc.png'], cls: 'ini-ibadan', short: 'IBEDC' },
+      'Ikeja Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/ikedc.png'], cls: 'ini-ikeja', short: 'IKEDC' },
+      'Jos Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/jed-logo.png'], cls: 'ini-jos', short: 'JED' },
+      'Kaduna Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/kaedco.png'], cls: 'ini-kaduna', short: 'KAEDCO' },
+      'Kano Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/kedco.webp'], cls: 'ini-kano', short: 'KEDCO' },
+      'Portharcourt Electric': {
+        urls: [
+          PHED_SVG,
+          'https://upload.wikimedia.org/wikipedia/en/thumb/6/6a/Port_Harcourt_Electricity_Distribution_Company_logo.png/240px-Port_Harcourt_Electricity_Distribution_Company_logo.png',
+          'https://phed.com.ng/wp-content/uploads/2021/08/phed-logo.png',
+          'https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/phed.png'
+        ],
+        cls: 'ini-ph',
+        short: 'PHED'
+      },
+      'Yola Electric': { urls: ['https://raw.githubusercontent.com/josephajibodu/utility-providers-assets/main/electricity-providers/yedc.png'], cls: 'ini-yola', short: 'YEDC' }
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function getToken() {
+      for (var i = 0; i < TOKEN_KEYS.length; i++) {
+        var v = localStorage.getItem(TOKEN_KEYS[i]);
+        if (v) return v;
+      }
+      return null;
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function fmt(n) {
+      return '₦' + Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 0 });
+    }
+    function initials(name) {
+      return String(name || '').split(/\s+/).map(function (w) { return w[0] || ''; })
+        .join('').slice(0, 2).toUpperCase();
+    }
+
+    async function callApi(path, opts) {
+      opts = opts || {};
+      var token = getToken();
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      var init = { method: opts.method || 'GET', headers: headers };
+      if (opts.body) init.body = JSON.stringify(opts.body);
+
+      var res;
+      try { res = await fetch(API + path, init); }
+      catch (netErr) { throw new Error('Cannot reach server. Check your connection.'); }
+
+      var text = await res.text();
+      var json = {};
+      try { json = text ? JSON.parse(text) : {}; }
+      catch (_) { throw new Error('Server returned an unexpected response (HTTP ' + res.status + ').'); }
+
+      if (!res.ok || json.success === false) {
+        var e = new Error(json.message || json.error || ('Request failed (HTTP ' + res.status + ')'));
+        e.code = json.code; e.status = res.status;
+        throw e;
+      }
+      return json.data;
+    }
+
+    var state = {
+      products: null, provider: null, billType: null, productName: null,
+      productDesc: '', meterNumber: '', verified: null, amount: null,
+      reference: null, pollTimer: null, walletBalance: null,
+      lastResponse: null, countdownTimer: null
+    };
+
+    function computeWalletDebit(amt) {
+      return Math.round(Number(amt || 0) * (1 - DISCOUNT_RATE));
+    }
+    function computeDiscount(amt) {
+      return Math.round(Number(amt || 0) - computeWalletDebit(amt));
+    }
+
+    var RECENT_METERS_KEY = 'Albarka data_recent_meters';
+    var RECENT_METERS_MAX = 8;
+
+    function loadRecentMeters() {
+      try {
+        var raw = localStorage.getItem(RECENT_METERS_KEY);
+        var list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (_) { return []; }
+    }
+    function saveRecentMeters(list) {
+      try { localStorage.setItem(RECENT_METERS_KEY, JSON.stringify(list.slice(0, RECENT_METERS_MAX))); } catch (_) {}
+    }
+    function pushRecentMeter(meter, meta) {
+      meter = String(meter || '').replace(/\D/g, '');
+      if (meter.length < 8) return;
+      var list = loadRecentMeters().filter(function (x) { return x.meter !== meter; });
+      list.unshift({
+        meter: meter,
+        name: (meta && meta.name) || '',
+        disco: (meta && meta.disco) || state.provider || '',
+        product: (meta && meta.product) || state.productName || '',
+        at: Date.now()
+      });
+      saveRecentMeters(list);
+      renderRecentMeters();
+    }
+    function removeRecentMeter(meter) {
+      saveRecentMeters(loadRecentMeters().filter(function (x) { return x.meter !== meter; }));
+      renderRecentMeters();
+    }
+    function clearRecentMeters() {
+      saveRecentMeters([]);
+      renderRecentMeters();
+    }
+    function renderRecentMeters() {
+      var drop = $('recentDrop');
+      var listEl = $('recentMeterList');
+      if (!drop || !listEl) return;
+      var list = loadRecentMeters();
+      var foot = drop.querySelector('.elx-recent-foot');
+      if (!list.length) {
+        listEl.innerHTML = '';
+        drop.classList.remove('open');
+        if (foot) foot.style.display = 'none';
+        return;
+      }
+      if (foot) foot.style.display = 'flex';
+      listEl.innerHTML = list.map(function (item) {
+        var meta = [item.name, item.disco].filter(Boolean).join(' · ');
+        return (
+          '<button type="button" class="elx-recent-item" data-meter="' + esc(item.meter) + '">' +
+            '<span><span class="ri-num">' + esc(item.meter) + '</span>' +
+            (meta ? '<span class="ri-meta">' + esc(meta) + '</span>' : '') +
+            '</span>' +
+            '<span class="ri-x" data-remove="' + esc(item.meter) + '" title="Remove">×</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+    function openRecentDrop() {
+      var drop = $('recentDrop');
+      if (!drop) return;
+      renderRecentMeters();
+      if (loadRecentMeters().length) drop.classList.add('open');
+    }
+    function closeRecentDrop() {
+      var drop = $('recentDrop');
+      if (drop) drop.classList.remove('open');
+    }
+    function applyRecentMeter(meter) {
+      meter = String(meter || '').replace(/\D/g, '').slice(0, 13);
+      var input = $('meter');
+      if (!input) return;
+      input.value = meter;
+      state.meterNumber = meter;
+      $('btnVerify').disabled = meter.length < 11;
+      $('verifiedBlock').classList.add('elx-hidden');
+      $('btnVerify').classList.remove('elx-hidden');
+      $('verifyMsg').innerHTML = '';
+      closeRecentDrop();
+      input.blur();
+    }
+
+    function showStep(n) {
+      [1,2,3,4,5].forEach(function (i) {
+        var el = $('step' + i);
+        if (el) el.classList.toggle('elx-hidden', i !== n);
+      });
+      var main = document.getElementById('elxMain');
+      if (main) {
+        main.style.scrollBehavior = 'auto';
+        main.scrollTop = 0;
+        requestAnimationFrame(function () { main.style.scrollBehavior = ''; });
+      }
+      if (n === 3) renderRecentMeters();
+    }
+    function setHeader(eyebrow, title) {
+      $('hdrEyebrow').textContent = eyebrow;
+      $('hdrTitle').textContent = title;
+    }
+    function goHome() {
+      if (window.navigateTo) { window.navigateTo('/home'); return; }
+      window.location.href = '/home.html';
+    }
+
+    /* ============================================================
+       BACK BUTTON — synchronous, state-driven, INSTANT
+       ============================================================ */
+    $('btnBack').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // Step 5 (receipt) → straight home
+      if (!$('step5').classList.contains('elx-hidden')) {
+        if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+        stopCountdown();
+        goHome();
+        return;
+      }
+      // Step 4 (confirm) → back to step 3
+      if (!$('step4').classList.contains('elx-hidden')) {
+        setHeader(state.productName || 'Checkout', 'Checkout');
+        showStep(3);
+        return;
+      }
+      // Step 3 (verify) → back to step 2
+      if (!$('step3').classList.contains('elx-hidden')) {
+        setHeader((state.provider || 'SERVICE').toUpperCase(), 'Choose meter type');
+        showStep(2);
+        return;
+      }
+      // Step 2 (products) → back to step 1
+      if (!$('step2').classList.contains('elx-hidden')) {
+        setHeader('SERVICE', 'Electricity');
+        showStep(1);
+        return;
+      }
+      // Step 1 → home
+      goHome();
+    });
+
+    async function loadProducts() {
+      try {
+        var data = await callApi('/products');
+        state.products = data;
+        var providers = (data && data.providers) || [];
+        if (!providers.length) {
+          $('discoList').innerHTML = '<div class="elx-alert warn">No discos available right now. Please try again later.</div>';
+          return;
+        }
+        renderDiscos(providers);
+      } catch (err) {
+        var hint = '';
+        if (err.status === 401) hint = '<br><span style="font-size:11px;font-weight:500;">You are not signed in. Please log in again.</span>';
+        if (err.status === 404) hint = '<br><span style="font-size:11px;font-weight:500;">Backend route not mounted. Check app.js.</span>';
+        $('discoList').innerHTML = '<div class="elx-alert err">' + esc(err.message) + hint + '</div>';
+      }
+    }
+
+    function resolveDiscoKey(name) {
+      if (!name) return null;
+      var n = String(name).trim();
+      if (DISCO_LOGOS[n]) return n;
+      var lower = n.toLowerCase();
+      for (var k in DISCO_LOGOS) if (k.toLowerCase() === lower) return k;
+      var aliases = {
+        'jed':'Jos Electric','jedc':'Jos Electric','jos':'Jos Electric','jos electricity':'Jos Electric','jos electric':'Jos Electric',
+        'aedc':'Abuja Electric','abuja':'Abuja Electric','abuja electricity':'Abuja Electric',
+        'bedc':'Benin Electric','benin':'Benin Electric',
+        'ekedc':'Eko Electric','eko':'Eko Electric',
+        'eedc':'Enugu Electric','enugu':'Enugu Electric',
+        'ibedc':'Ibadan Electric','ibadan':'Ibadan Electric',
+        'ikedc':'Ikeja Electric','ikeja':'Ikeja Electric','ie':'Ikeja Electric',
+        'kaedco':'Kaduna Electric','kaduna':'Kaduna Electric',
+        'kedco':'Kano Electric','kano':'Kano Electric',
+        'phed':'Portharcourt Electric','phedc':'Portharcourt Electric','port harcourt':'Portharcourt Electric','portharcourt':'Portharcourt Electric',
+        'yedc':'Yola Electric','yola':'Yola Electric',
+        'aba':'Aba Power','aba power':'Aba Power','apl':'Aba Power'
+      };
+      if (aliases[lower]) return aliases[lower];
+      for (var k2 in DISCO_LOGOS) if (lower.indexOf(k2.toLowerCase().split(' ')[0]) !== -1) return k2;
+      return null;
+    }
+
+    function logoHtml(provider, size) {
+      var key = resolveDiscoKey(provider) || provider;
+      var meta = DISCO_LOGOS[key] || { urls: [], cls: 'ini-default', short: initials(provider) };
+      var urls = meta.urls || [];
+      var first = urls[0] || '';
+      var rest  = urls.slice(1).join('|');
+      var style = size ? ' style="width:' + size + 'px;height:' + size + 'px;"' : '';
+      var cls = meta.cls || 'ini-default';
+      var short = meta.short || initials(provider);
+      return '<div class="elx-logo ' + cls + '"' + style +
+               ' data-short="' + esc(short) + '" data-cls="' + esc(cls) + '">' +
+               (first
+                 ? '<img src="' + esc(first) + '" alt="' + esc(provider) + '" ' +
+                   'data-fallbacks="' + esc(rest) + '" ' +
+                   'onerror="elxLogoFallback(this)" />'
+                 : '<div class="ini">' + esc(short) + '</div>') +
+             '</div>';
+    }
+    window.elxLogoFallback = function (imgEl) {
+      var queue = (imgEl.dataset.fallbacks || '').split('|').filter(Boolean);
+      if (queue.length) {
+        imgEl.dataset.fallbacks = queue.slice(1).join('|');
+        imgEl.src = queue[0];
+        return;
+      }
+      var wrap = imgEl.parentNode;
+      var short = wrap.getAttribute('data-short') || initials(imgEl.alt || '');
+      wrap.innerHTML = '<div class="ini">' + esc(short) + '</div>';
+    };
+
+    function renderDiscos(providers) {
+      $('discoList').innerHTML = providers.map(function (p) {
+        var count = (p.products || []).length;
+        return '' +
+          '<div class="elx-row" data-provider="' + esc(p.provider) + '">' +
+            logoHtml(p.provider) +
+            '<div class="elx-info">' +
+              '<div class="name">' + esc(p.provider.toUpperCase()) + '</div>' +
+              '<div class="meta">' + count + ' product' + (count === 1 ? '' : 's') + '</div>' +
+            '</div>' +
+            '<svg class="elx-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>' +
+          '</div>';
+      }).join('');
+    }
+
+    function renderProducts(provider) {
+      var prov = state.products.providers.find(function (p) { return p.provider === provider; });
+      if (!prov) return;
+      var list = (prov.products || []).slice().sort(function (a, b) {
+        function rank(t) {
+          t = String(t || '').toLowerCase();
+          if (t === 'prepaid' || t.indexOf('pre') === 0) return 0;
+          if (t === 'postpaid' || t.indexOf('post') === 0) return 1;
+          return 99;
+        }
+        return rank(a.bill_type) - rank(b.bill_type);
+      });
+      $('prodList').innerHTML = list.map(function (p) {
+        var typeStr = String(p.bill_type || '').toLowerCase();
+        var isPre = typeStr === 'prepaid' || typeStr.indexOf('pre') === 0;
+        var typeLabel = isPre ? 'PREPAID' : 'POSTPAID';
+        var logoProvider = p.provider || provider || state.provider;
+        return '' +
+          '<div class="elx-prod" data-product="' + esc(p.product_name) + '" data-type="' + esc(p.bill_type) + '">' +
+            '<div class="elx-prod-top">' +
+              logoHtml(logoProvider, 44) +
+              '<div class="elx-prod-name">' +
+                '<div class="n">' + esc(p.product_name) + '</div>' +
+                '<div class="p">' + esc(logoProvider) + ' · ' + typeLabel + '</div>' +
+                '<div class="tag">' + (isPre ? 'PREPAID · 1% off' : 'POSTPAID · 1% off') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="elx-prod-desc">' + esc(p.description || (isPre ? 'Prepaid meter — get token instantly' : 'Postpaid meter — settle your bill')) + '</div>' +
+            '<div class="elx-prod-foot">' +
+              '<div class="elx-prod-status">Open</div>' +
+              '<button class="elx-prod-buy" type="button">Buy ›</button>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    document.addEventListener('click', function (e) {
+      var row = e.target.closest('.elx-row');
+      if (row && row.dataset.provider) {
+        state.provider = row.dataset.provider;
+        setHeader(state.provider.toUpperCase(), 'Choose meter type');
+        renderProducts(state.provider);
+        showStep(2);
+        return;
+      }
+      var prod = e.target.closest('.elx-prod');
+      if (prod && prod.dataset.product) {
+        state.productName = prod.dataset.product;
+        state.billType    = prod.dataset.type;
+        state.meterNumber = '';
+        state.verified    = null;
+        state.amount      = null;
+
+        $('meter').value = '';
+        $('amount').value = '';
+        $('verifiedBlock').classList.add('elx-hidden');
+        $('btnVerify').classList.remove('elx-hidden');
+        $('btnVerify').disabled = true;
+        $('btnPay').disabled = true;
+        $('verifyMsg').innerHTML = '';
+        $('amountMsg').textContent = '';
+        $('dArrearsRow').style.display = 'none';
+
+        var sumLogoEl = $('sumLogo');
+        if (sumLogoEl) {
+          sumLogoEl.outerHTML = logoHtml(state.provider, 48).replace('class="elx-logo"', 'class="elx-logo" id="sumLogo"');
+        }
+        $('sumName').textContent = state.productName;
+        $('sumProvider').textContent = state.provider;
+
+        setHeader(state.productName, 'Checkout');
+        showStep(3);
+        renderRecentMeters();
+        setTimeout(function () { $('meter').focus(); }, 250);
+        return;
+      }
+    });
+
+    $('meter').addEventListener('input', function (e) {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 13);
+      state.meterNumber = e.target.value;
+      $('btnVerify').disabled = state.meterNumber.length < 11;
+      $('verifiedBlock').classList.add('elx-hidden');
+      $('btnVerify').classList.remove('elx-hidden');
+      $('verifyMsg').innerHTML = '';
+    });
+
+    document.addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-remove]');
+      if (rm) {
+        e.preventDefault(); e.stopPropagation();
+        removeRecentMeter(rm.getAttribute('data-remove'));
+        renderRecentMeters();
+        if (!loadRecentMeters().length) closeRecentDrop();
+        return;
+      }
+      var item = e.target.closest('.elx-recent-item[data-meter]');
+      if (item && !e.target.closest('[data-remove]')) {
+        e.preventDefault();
+        applyRecentMeter(item.getAttribute('data-meter'));
+        return;
+      }
+      if (!e.target.closest('.elx-meter-wrap')) closeRecentDrop();
+    });
+    var clearBtn = $('clearRecentMeters');
+    if (clearBtn) clearBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      clearRecentMeters();
+      closeRecentDrop();
+    });
+
+    var meterInput = $('meter');
+    if (meterInput) {
+      meterInput.addEventListener('focus', function () { openRecentDrop(); });
+      meterInput.addEventListener('click', function () { openRecentDrop(); });
+    }
+
+    $('btnPick').addEventListener('click', function () {
+      alert('Contact picker not enabled. Please type the meter number.');
+    });
+
+    var verifyCache = new Map();
+    function cacheKey(p, m) { return p + '::' + m; }
+
+    $('btnVerify').addEventListener('click', async function () {
+      if (!state.productName) return;
+      $('verifyMsg').innerHTML = '<div class="elx-alert ok"><span class="elx-spin"></span>Verifying meter…</div>';
+      $('btnVerify').disabled = true;
+
+      var key = cacheKey(state.productName, state.meterNumber);
+      var hit = verifyCache.get(key);
+      if (hit && Date.now() < hit.exp) { finishVerify(hit.value); return; }
+
+      try {
+        var v = await callApi('/verify', {
+          method: 'POST',
+          body: { product_name: state.productName, meter_number: state.meterNumber }
+        });
+        verifyCache.set(key, { value: v, exp: Date.now() + 60000 });
+        finishVerify(v);
+      } catch (err) {
+        $('verifyMsg').innerHTML = '<div class="elx-alert err">' + esc(err.message) + '</div>';
+        $('btnVerify').disabled = false;
+      }
+    });
+
+    function finishVerify(v) {
+      state.verified = v;
+      pushRecentMeter(state.meterNumber || v.meter_number, {
+        name: v.customer_name || '',
+        disco: v.disco || v.service_name || state.provider || '',
+        product: state.productName || ''
+      });
+      $('dService').textContent = v.disco || v.service_name || state.provider || '—';
+      $('dId').textContent      = v.meter_number || state.meterNumber;
+      $('dName').textContent    = v.customer_name || '—';
+      $('dAddr').textContent    = v.customer_address || v.address || v.customer_addr || v.addr || v.location || '—';
+      if (v.customer_arrears > 0) {
+        $('dArrears').textContent = fmt(v.customer_arrears);
+        $('dArrearsRow').style.display = 'flex';
+      } else {
+        $('dArrearsRow').style.display = 'none';
+      }
+      $('verifyMsg').innerHTML = '';
+      $('btnVerify').classList.add('elx-hidden');
+      $('verifiedBlock').classList.remove('elx-hidden');
+      var min = v.minimum_amount || 1000;
+      var max = v.maximum_amount || 200000;
+      $('amountMsg').textContent = 'Minimum ' + fmt(min) + ' · Maximum ' + fmt(max);
+      $('amount').placeholder = String(min);
+      $('btnVerify').disabled = false;
+    }
+
+    $('amount').addEventListener('input', function (e) {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      state.amount = Number(e.target.value) || 0;
+      validateAmount();
+    });
+
+    function validateAmount() {
+      var v = state.verified;
+      if (!v) return;
+      var min = v.minimum_amount || 1000;
+      var max = v.maximum_amount || 200000;
+      var a = state.amount || 0;
+      if (!a) { $('amountMsg').textContent = ''; $('btnPay').disabled = true; return; }
+      if (a < min) { $('amountMsg').textContent = 'Minimum is ' + fmt(min); $('btnPay').disabled = true; return; }
+      if (a > max) { $('amountMsg').textContent = 'Maximum is ' + fmt(max); $('btnPay').disabled = true; return; }
+      var debit = computeWalletDebit(a);
+      var save  = computeDiscount(a);
+      $('amountMsg').innerHTML =
+        'You will pay <b>' + fmt(debit) + '</b> · Meter gets ' + fmt(a) +
+        ' <span style="color:#059669;font-weight:700;">(save ' + fmt(save) + ')</span>';
+      $('btnPay').disabled = false;
+    }
+
+    async function callWallet(path, opts) {
+      opts = opts || {};
+      var token = getToken();
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      var init = { method: opts.method || 'GET', headers: headers };
+      if (opts.body) init.body = JSON.stringify(opts.body);
+      var res;
+      try { res = await fetch(WALLET_API + path, init); }
+      catch (netErr) { throw new Error('Cannot reach wallet service.'); }
+      var text = await res.text();
+      var json = {};
+      try { json = text ? JSON.parse(text) : {}; }
+      catch (_) { throw new Error('Wallet service returned an unexpected response (HTTP ' + res.status + ').'); }
+      if (!res.ok || json.success === false) {
+        var e = new Error(json.message || json.error || ('Wallet request failed (HTTP ' + res.status + ')'));
+        e.code = json.code; e.status = res.status;
+        throw e;
+      }
+      return json.data;
+    }
+
+    async function fetchWalletBalance() {
+      var paths = ['/balance', '', '/me', '/user'];
+      var lastErr = null;
+      for (var i = 0; i < paths.length; i++) {
+        try {
+          var data = await callWallet(paths[i]);
+          if (data == null) continue;
+          if (data.wallet && typeof data.wallet === 'object') data = data.wallet;
+          if (data.data && typeof data.data === 'object' && data.balance == null) data = data.data;
+          var bal = data.balance != null ? data.balance
+                  : data.wallet_balance != null ? data.wallet_balance
+                  : data.available_balance != null ? data.available_balance
+                  : data.available != null ? data.available
+                  : data.amount != null ? data.amount
+                  : data.funds != null ? data.funds
+                  : null;
+          if (bal == null) continue;
+          state.walletBalance = Number(bal) || 0;
+          return state.walletBalance;
+        } catch (err) { lastErr = err; }
+      }
+      var altBases = ['/api/v1/user/wallet', '/api/v1/account', '/api/v1/me/wallet'];
+      for (var j = 0; j < altBases.length; j++) {
+        try {
+          var token = getToken();
+          var headers = { 'Content-Type': 'application/json' };
+          if (token) headers['Authorization'] = 'Bearer ' + token;
+          var res = await fetch(altBases[j] + (altBases[j].endsWith('balance') ? '' : '/balance'), { headers: headers });
+          var text = await res.text();
+          var json = {};
+          try { json = text ? JSON.parse(text) : {}; } catch (_) { continue; }
+          if (!res.ok || json.success === false) continue;
+          var d = json.data != null ? json.data : json;
+          if (d.wallet && typeof d.wallet === 'object') d = d.wallet;
+          var b2 = d.balance != null ? d.balance : d.wallet_balance != null ? d.wallet_balance : d.available_balance;
+          if (b2 == null) continue;
+          state.walletBalance = Number(b2) || 0;
+          return state.walletBalance;
+        } catch (e2) { lastErr = e2; }
+      }
+      console.warn('[elec] wallet balance failed:', lastErr && lastErr.message);
+      state.walletBalance = null;
+      return null;
+    }
+
+    function updateWalletUI() {
+      var balEl = $('walletBal');
+      var statusEl = $('walletStatus');
+      var btn = $('btnConfirm');
+      var bal = state.walletBalance;
+      var debit = computeWalletDebit(state.amount || 0);
+
+      if (bal === null) {
+        balEl.textContent = '—';
+        statusEl.innerHTML = '';
+        statusEl.className = 'pm-status';
+        btn.disabled = false;
+        btn.textContent = 'Pay Now';
+        return;
+      }
+      balEl.textContent = fmt(bal);
+
+      if (bal < debit) {
+        statusEl.innerHTML = '<span class="dot"></span> Low balance';
+        statusEl.className = 'pm-status low';
+        btn.disabled = true;
+        btn.textContent = 'Insufficient Balance';
+        $('payMsg').innerHTML = '<div class="elx-alert err">Your wallet balance is too low. Please fund your wallet and try again.</div>';
+      } else {
+        statusEl.innerHTML = '<span class="dot"></span> Sufficient';
+        statusEl.className = 'pm-status ok';
+        btn.disabled = false;
+        btn.textContent = 'Pay Now';
+        $('payMsg').innerHTML = '';
+      }
+    }
+
+    $('btnPay').addEventListener('click', async function () {
+      var v = state.verified;
+      var disco = v.disco || v.service_name || state.provider || '—';
+      var meter = v.meter_number || state.meterNumber;
+      var debit = fmt(computeWalletDebit(state.amount));
+
+      $('cDisco').textContent  = disco;
+      $('cType').textContent   = v.bill_type || state.billType || '—';
+      $('cMeter').textContent  = meter;
+      $('cName').textContent   = v.customer_name || '—';
+      $('cAmount').textContent = debit;
+      $('cAmountTop').textContent = debit;
+      $('cProductName').textContent = state.productName || disco;
+      $('cDiscoBadge').textContent = String(disco).toUpperCase();
+
+      var logoWrap = $('cLogo');
+      if (logoWrap) {
+        logoWrap.innerHTML = '';
+        var tmp = document.createElement('div');
+        tmp.innerHTML = logoHtml(state.provider || disco, 48);
+        var inner = tmp.firstChild;
+        if (inner) {
+          logoWrap.appendChild(inner);
+          logoWrap.firstChild.style.width = '48px';
+          logoWrap.firstChild.style.height = '48px';
+          logoWrap.firstChild.style.borderRadius = '12px';
+        }
+      }
+
+      setHeader('CONFIRM', 'Review payment');
+      showStep(4);
+
+      $('walletBal').textContent = '…';
+      $('walletStatus').innerHTML = '';
+      $('btnConfirm').disabled = true;
+      $('payMsg').innerHTML = '<div class="elx-alert ok"><span class="elx-spin"></span>Checking wallet balance…</div>';
+      await fetchWalletBalance();
+      updateWalletUI();
+    });
+
+    $('btnConfirm').addEventListener('click', async function () {
+      $('btnConfirm').disabled = true;
+      $('payMsg').innerHTML = '<div class="elx-alert ok"><span class="elx-spin"></span>Checking balance &amp; processing…</div>';
+
+      var bal = await fetchWalletBalance();
+      var debit = computeWalletDebit(state.amount || 0);
+      if (bal !== null && bal < debit) { updateWalletUI(); return; }
+
+      try {
+        var r = await callApi('/purchase', {
+          method: 'POST',
+          body: {
+            product_name:   state.productName,
+            meter_number:   state.meterNumber,
+            amount:         state.amount,
+            payment_method: 'wallet'
+          }
+        });
+        state.reference = r.reference;
+        state.lastResponse = r;
+
+        if (r.status === 'success')         renderUpdateSuccess(r);
+        else if (r.status === 'processing') renderUpdateProcessing(r);
+        else                                renderUpdateFailed(r);
+      } catch (err) {
+        $('payMsg').innerHTML = '';
+        renderUpdateFailed({ remark: err.message, reference: null });
+      } finally {
+        $('btnConfirm').disabled = false;
+      }
+    });
+
+    function setTrackerState(step) {
+      var nodes = document.querySelectorAll('.elx-tracker-step');
+      nodes.forEach(function (n) {
+        var idx = Number(n.dataset.step);
+        n.classList.toggle('done',   idx < step);
+        n.classList.toggle('active', idx === step);
+      });
+    }
+
+    function setStatusCard(kind, title, sub) {
+      var card = $('statusCard');
+      card.classList.remove('processing', 'success', 'failed');
+      card.classList.add(kind);
+
+      var icon = $('statusIcon');
+      if (kind === 'failed') {
+        icon.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M6 18L18 6M6 6l12 12"/></svg>';
+      } else {
+        icon.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 13l4 4L19 7"/></svg>';
+      }
+      $('statusTitle').textContent = title;
+      $('statusSub').textContent   = sub;
+    }
+
+    function setInfoCells(product, amount) {
+      $('infoProduct').textContent = product || '—';
+      $('infoAmount').textContent  = amount  || '—';
+    }
+    function setRemark(text) { $('infoRemark').textContent = text || '—'; }
+
+    function showTokenBlockIfAny(r) {
+      var block = $('tokenBlock');
+      var token = r.token || r.Token || '';
+      var units = r.units || r.kWh || '';
+      if (!token) { block.classList.add('elx-hidden'); block.innerHTML = ''; return; }
+      block.classList.remove('elx-hidden');
+      block.innerHTML =
+        '<div class="elx-token">' +
+          '<div class="lbl">Your electricity token</div>' +
+          '<div class="tok" id="tokText">' + esc(token) + '</div>' +
+          (units ? '<div class="units">' + esc(units) + ' kWh</div>' : '') +
+          '<button class="tk-copy" id="copyTok" type="button">Copy token</button>' +
+        '</div>';
+      var btn = $('copyTok');
+      if (btn) btn.addEventListener('click', function () {
+        try {
+          navigator.clipboard.writeText(token);
+          btn.textContent = 'Copied ✓';
+          setTimeout(function () { btn.textContent = 'Copy token'; }, 2000);
+        } catch (_) { window.prompt('Copy your token:', token); }
+      });
+    }
+
+    function setRefreshVisible(visible) {
+      $('btnRefresh').style.display = visible ? 'flex' : 'none';
+    }
+
+    function startCountdown(seconds) {
+      stopCountdown();
+      var el = $('countdown');
+      var secEl = $('countdownSec');
+      var remaining = seconds;
+      el.style.display = 'block';
+      secEl.textContent = remaining;
+      state.countdownTimer = setInterval(function () {
+        remaining--;
+        secEl.textContent = remaining;
+        if (remaining <= 0) { stopCountdown(); goHome(); }
+      }, 1000);
+    }
+    function stopCountdown() {
+      if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
+      var el = $('countdown');
+      if (el) el.style.display = 'none';
+    }
+
+    function renderUpdateProcessing(r) {
+      setHeader('PURCHASE UPDATE', 'Processing');
+      setStatusCard('processing', 'processing', 'in progress');
+      setTrackerState(2);
+      showTokenBlockIfAny({});
+      setInfoCells(r.product_name || state.productName, fmt(r.amount || state.amount));
+      setRemark(r.remark || 'Your request is being processed by the provider. This usually takes a few seconds.');
+      setRefreshVisible(true);
+      stopCountdown();
+      showStep(5);
+      if (r.reference) pollStatus(r.reference);
+    }
+
+    function renderUpdateSuccess(r) {
+      setHeader('PURCHASE UPDATE', 'Successful');
+      setStatusCard('success', 'successful', 'completed');
+      setTrackerState(3);
+      showTokenBlockIfAny(r);
+      setInfoCells(r.product_name || state.productName, fmt(r.amount || state.amount));
+      setRemark(r.remark || 'Your electricity purchase was successful.');
+      setRefreshVisible(false);
+      showStep(5);
+      startCountdown(AUTO_RETURN_SECONDS);
+    }
+
+    function renderUpdateFailed(r) {
+      setHeader('PURCHASE UPDATE', 'Failed');
+      setStatusCard('failed', 'failed', 'not completed');
+      setTrackerState(2);
+      showTokenBlockIfAny({});
+      setInfoCells(r.product_name || state.productName, fmt(r.amount || state.amount));
+      setRemark(r.remark || 'We could not complete this purchase. If you were debited, the amount will be reversed automatically.');
+      setRefreshVisible(false);
+      showStep(5);
+      startCountdown(AUTO_RETURN_SECONDS);
+    }
+
+    function pollStatus(reference) {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      var tries = 0, MAX = 72;
+      state.pollTimer = setInterval(async function () {
+        tries++;
+        if (tries > MAX) { clearInterval(state.pollTimer); return; }
+        try {
+          var s = await callApi('/status?reference=' + encodeURIComponent(reference));
+          if (s.status === 'success') {
+            clearInterval(state.pollTimer);
+            renderUpdateSuccess(Object.assign({}, s, { reference: reference }));
+          } else if (s.status === 'failed') {
+            clearInterval(state.pollTimer);
+            renderUpdateFailed(Object.assign({}, s, { reference: reference }));
+          }
+        } catch (err) { console.warn('[elec] poll:', err.message); }
+      }, 5000);
+    }
+
+    $('btnRefresh').addEventListener('click', async function () {
+      if (!state.reference) return;
+      var btn = this;
+      btn.disabled = true;
+      btn.classList.add('spinning');
+      $('refreshLabel').textContent = 'Checking…';
+      try {
+        var s = await callApi('/status?reference=' + encodeURIComponent(state.reference));
+        if (s.status === 'success') {
+          renderUpdateSuccess(Object.assign({}, s, { reference: state.reference }));
+        } else if (s.status === 'failed') {
+          renderUpdateFailed(Object.assign({}, s, { reference: state.reference }));
+        } else {
+          $('refreshLabel').textContent = 'Still processing — try again';
+          setTimeout(function () { $('refreshLabel').textContent = 'Refresh Status'; }, 2500);
+        }
+      } catch (err) {
+        $('refreshLabel').textContent = 'Could not check — tap to retry';
+        setTimeout(function () { $('refreshLabel').textContent = 'Refresh Status'; }, 2500);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('spinning');
+      }
+    });
+
+    $('btnCopyRemark').addEventListener('click', function () {
+      var text = $('infoRemark').textContent || '';
+      if (!text) return;
+      try {
+        navigator.clipboard.writeText(text);
+        var b = this;
+        b.classList.add('copied');
+        setTimeout(function () { b.classList.remove('copied'); }, 1500);
+      } catch (_) { window.prompt('Copy:', text); }
+    });
+
+    $('btnUpdateClose').addEventListener('click', function () {
+      stopCountdown();
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      goHome();
+    });
+    $('btnDone').addEventListener('click', function () {
+      stopCountdown();
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      goHome();
+    });
+
+    $('btnShare').addEventListener('click', function () {
+      if (!state.lastResponse) return;
+      var r = state.lastResponse;
+      var lines = [
+        'Albarka data Electricity Purchase',
+        '─────────────',
+        'Product: ' + (r.product_name || state.productName || '—'),
+        'Amount: ' + fmt(r.amount || state.amount),
+        'Meter: ' + (r.meter_number || state.meterNumber || '—'),
+        'Customer: ' + (r.customer_name || (state.verified && state.verified.customer_name) || '—'),
+        'Status: ' + (r.status || '—'),
+        'Reference: ' + (r.reference || '—'),
+        r.token ? ('Token: ' + r.token) : '',
+        r.units ? ('Units: ' + r.units + ' kWh') : ''
+      ].filter(Boolean);
+      var text = lines.join('\n');
+      if (navigator.share) {
+        navigator.share({ title: 'Albarka data Receipt', text: text }).catch(function () {});
+      } else {
+        navigator.clipboard.writeText(text)
+          .then(function () { if (window.showToast) window.showToast('Receipt copied', 'success'); })
+          .catch(function () {});
+      }
+    });
+
+    $('btnPrint').addEventListener('click', function () {
+      if (!state.lastResponse) return;
+      var r = state.lastResponse;
+      var w = window.open('', '_blank', 'width=400,height=600');
+      if (!w) return;
+      w.document.write(
+        '<!DOCTYPE html><html><head><title>Albarka data Receipt</title>' +
+        '<style>body{font-family:-apple-system,sans-serif;padding:24px;color:#0f172a;max-width:340px;margin:0 auto}' +
+        '.brand{text-align:center;font-size:20px;font-weight:800;color:#0a4534;margin-bottom:4px}' +
+        '.sub{text-align:center;font-size:11px;color:#64748b;margin-bottom:20px}' +
+        '.row{display:flex;justify-content:space-between;padding:10px 0;font-size:13px;border-bottom:1px solid #f1f5f9}' +
+        '.label{color:#64748b;font-weight:500}.value{font-weight:700;text-align:right;max-width:60%;word-break:break-word}' +
+        '.tok{margin-top:16px;padding:16px;background:#ecfdf5;border:1.5px dashed #34d399;border-radius:12px;text-align:center}' +
+        '.tok .t{font-family:ui-monospace,monospace;font-size:18px;font-weight:800;letter-spacing:2px;color:#065f46}' +
+        '</style></head><body>' +
+        '<div class="brand">Albarka data</div><div class="sub">Electricity Receipt</div>' +
+        '<div class="row"><span class="label">Product</span><span class="value">' + esc(r.product_name || state.productName || '—') + '</span></div>' +
+        '<div class="row"><span class="label">Amount</span><span class="value">' + fmt(r.amount || state.amount) + '</span></div>' +
+        '<div class="row"><span class="label">Meter</span><span class="value">' + esc(r.meter_number || state.meterNumber || '—') + '</span></div>' +
+        '<div class="row"><span class="label">Customer</span><span class="value">' + esc(r.customer_name || (state.verified && state.verified.customer_name) || '—') + '</span></div>' +
+        '<div class="row"><span class="label">Reference</span><span class="value">' + esc(r.reference || '—') + '</span></div>' +
+        '<div class="row"><span class="label">Status</span><span class="value">' + esc(r.status || '—') + '</span></div>' +
+        (r.token ? '<div class="tok"><div class="t">' + esc(r.token) + '</div>' + (r.units ? '<div style="margin-top:8px;color:#047857;font-weight:700">' + esc(r.units) + ' kWh</div>' : '') + '</div>' : '') +
+        '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>' +
+        '</body></html>'
+      );
+      w.document.close();
+    });
+
+    async function resetAll() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      stopCountdown();
+      state = {
+        products: null,
+        provider: null, billType: null, productName: null,
+        meterNumber: '', verified: null, amount: null,
+        reference: null, pollTimer: null, walletBalance: null,
+        lastResponse: null, countdownTimer: null
+      };
+      $('meter').value = '';
+      $('amount').value = '';
+      $('verifiedBlock').classList.add('elx-hidden');
+      $('btnVerify').classList.remove('elx-hidden');
+      $('btnVerify').disabled = true;
+      $('btnPay').disabled = true;
+      $('verifyMsg').innerHTML = '';
+      $('payMsg').innerHTML = '';
+      $('amountMsg').textContent = '';
+      $('tokenBlock').classList.add('elx-hidden');
+      $('tokenBlock').innerHTML = '';
+
+      $('discoList').innerHTML =
+        '<div class="elx-row"><div class="elx-skel" style="width:48px;height:48px;border-radius:13px;"></div><div style="flex:1"><div class="elx-skel" style="width:65%;height:14px;margin-bottom:8px;"></div><div class="elx-skel" style="width:35%;height:11px;"></div></div></div>' +
+        '<div class="elx-row"><div class="elx-skel" style="width:48px;height:48px;border-radius:13px;"></div><div style="flex:1"><div class="elx-skel" style="width:55%;height:14px;margin-bottom:8px;"></div><div class="elx-skel" style="width:30%;height:11px;"></div></div></div>';
+
+      setHeader('SERVICE', 'Electricity');
+      showStep(1);
+
+      await loadProducts();
+    }
+
+    setHeader('SERVICE', 'Electricity');
+    showStep(1);
+    loadProducts();
+
+  })();
+  </script>
+</body>
+</html>

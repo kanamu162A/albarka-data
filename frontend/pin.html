@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PIN - albarka</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/css/pin.css">
+</head>
+
+<body class="pin-page">
+
+<main class="pin-wrap">
+
+  <!-- LOCK ICON -->
+  <div class="pin-lock" id="pinLock">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="11" width="16" height="10" rx="2"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </svg>
+  </div>
+
+  <!-- TITLE -->
+  <h1 class="pin-title" id="pinTitle">Enter PIN</h1>
+
+  <!-- DOTS -->
+  <div class="pin-dots" id="pinDots">
+    <span class="pin-dot"></span>
+    <span class="pin-dot"></span>
+    <span class="pin-dot"></span>
+    <span class="pin-dot"></span>
+  </div>
+
+  <!-- ERROR / STATUS -->
+  <div class="pin-error" id="pinError"></div>
+
+  <!-- KEYPAD -->
+  <div class="pin-pad" id="pinPad">
+
+    <button type="button" class="pin-key" data-key="1">1</button>
+    <button type="button" class="pin-key" data-key="2">2</button>
+    <button type="button" class="pin-key" data-key="3">3</button>
+
+    <button type="button" class="pin-key" data-key="4">4</button>
+    <button type="button" class="pin-key" data-key="5">5</button>
+    <button type="button" class="pin-key" data-key="6">6</button>
+
+    <button type="button" class="pin-key" data-key="7">7</button>
+    <button type="button" class="pin-key" data-key="8">8</button>
+    <button type="button" class="pin-key" data-key="9">9</button>
+
+    <!-- BIOMETRIC (fingerprint) — hidden until user has enrolled -->
+    <button
+      type="button"
+      class="pin-key pin-key-icon"
+      id="pinBio"
+      aria-label="Use fingerprint"
+      title="Use fingerprint"
+      hidden
+    >
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 11v3a3 3 0 0 1-6 0"/>
+        <path d="M9 11V8a3 3 0 0 1 6 0v6a3 3 0 0 1-.3 1.3"/>
+        <path d="M15 15.5a6 6 0 0 0 .5 3"/>
+        <path d="M6 18a6 6 0 0 1-1-6 7 7 0 0 1 3-5.5"/>
+        <path d="M18 8.5a6 6 0 0 1 1 3.5v1"/>
+      </svg>
+    </button>
+
+    <button type="button" class="pin-key" data-key="0">0</button>
+
+    <!-- BACKSPACE -->
+    <button
+      type="button"
+      class="pin-key pin-key-icon"
+      data-key="back"
+      aria-label="Backspace"
+    >
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+        <line x1="18" y1="9" x2="12" y2="15"/>
+        <line x1="12" y1="9" x2="18" y2="15"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       BIOMETRIC ENROLLMENT PROMPT
+       Shown after PIN setup, or on login when the user has a
+       PIN but no registered biometric yet.
+       ════════════════════════════════════════════════════════ -->
+  <div class="pin-enroll" id="pinEnroll" hidden>
+    <div class="pin-enroll-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M12 11v3a3 3 0 0 1-6 0"/>
+        <path d="M9 11V8a3 3 0 0 1 6 0v6a3 3 0 0 1-.3 1.3"/>
+        <path d="M15 15.5a6 6 0 0 0 .5 3"/>
+        <path d="M6 18a6 6 0 0 1-1-6 7 7 0 0 1 3-5.5"/>
+        <path d="M18 8.5a6 6 0 0 1 1 3.5v1"/>
+      </svg>
+    </div>
+
+    <h2 class="pin-enroll-title" id="pinEnrollTitle">Enable biometric login?</h2>
+    <p class="pin-enroll-text" id="pinEnrollText">
+      Unlock faster with your fingerprint or Face ID. You can always use your PIN.
+    </p>
+
+    <div class="pin-enroll-actions">
+      <button type="button" class="pin-enroll-primary" id="pinEnrollYes">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 11v3a3 3 0 0 1-6 0"/>
+          <path d="M9 11V8a3 3 0 0 1 6 0v6a3 3 0 0 1-.3 1.3"/>
+          <path d="M15 15.5a6 6 0 0 0 .5 3"/>
+          <path d="M6 18a6 6 0 0 1-1-6 7 7 0 0 1 3-5.5"/>
+          <path d="M18 8.5a6 6 0 0 1 1 3.5v1"/>
+        </svg>
+        <span id="pinEnrollYesLabel">Enable biometric</span>
+      </button>
+
+      <button type="button" class="pin-enroll-skip" id="pinEnrollNo">
+        Not now
+      </button>
+    </div>
+
+    <p class="pin-enroll-status" id="pinEnrollStatus" hidden></p>
+  </div>
+
+  <!-- LOG OUT / CANCEL (slim) -->
+  <button type="button" class="pin-bottom" id="pinBottom">
+    Log Out
+  </button>
+
+  <!-- SUPPORT / WHATSAPP — works even without login -->
+  <button
+    type="button"
+    class="pin-support"
+    id="pinSupport"
+    aria-label="Contact support on WhatsApp"
+  >
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.2 1.6 6.1L0 24l6.2-1.6a11.9 11.9 0 0 0 5.8 1.5h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.5zM12 21.8h-.1c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.9 9.9 0 0 1-1.5-5.3c0-5.5 4.5-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.5-4.4 9.9-9.9 9.9zm5.4-7.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.7 1.2 2.9.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.2-.2-.5-.3z"/>
+    </svg>
+    <span>Need help? Chat with support</span>
+  </button>
+
+  <!-- FOOTER SUBTITLE -->
+  <p class="pin-subtitle pin-subtitle--foot" id="pinSubtitle">
+    Unlock to continue
+  </p>
+
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/pin.js"></script>
+
+</body>
+</html>
