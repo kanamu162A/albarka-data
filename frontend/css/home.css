@@ -1,5 +1,5 @@
 /* =====================================================
-   ALBARKA — MIDNIGHT BLUE MASTERCLASS (v16 · final polish)
+   ALBARKA — MIDNIGHT BLUE MASTERCLASS (v17 · mobile fit)
    ✅ Dark Bluish borders & shadows
    ✅ Normal text alignment (left aligned)
    ✅ Perfect breathing room between transaction rows
@@ -1057,3 +1057,65 @@ body.home .ptr {
   transition: transform .2s, opacity .2s;
 }
 body.home .ptr.show { transform: translate(-50%, 0); opacity: 1; }
+/* ============================================================
+   v17 — MOBILE FIT (phones only)
+   Wallet sits close to header · transactions fill to bottom
+   ============================================================ */
+@media (max-width: 639px) {
+  body.home .app-main {
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  body.home .app-main > * { flex: 0 0 auto; }
+
+  /* If your HTML wraps blocks in .main-column, keep it natural height */
+  body.home .main-column { display: flex; flex-direction: column; }
+
+  /* Wallet */
+  body.home .balance-card {
+    margin: 0;
+    padding: 16px 16px 14px;
+    border-radius: 18px;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(61,91,255,.35), transparent 60%),
+      linear-gradient(150deg, #13205f 0%, #0b1445 55%, #080f36 100%);
+  }
+  body.home .balance-amount { font-weight: 600; }
+  body.home .balance-actions button { height: 38px; border-radius: 10px; font-size: 11.5px; }
+
+  /* Services */
+  body.home .services-block { margin-top: 16px; }
+  body.home .svc-card { min-height: 72px; border-color: #dce4f2; border-radius: 14px; }
+
+  /* Transactions stretch to the bottom of the screen */
+  body.home .app-main > .activity-column {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+  }
+  body.home .activity-column > .tx-container {
+    flex: 1 1 0;
+    min-height: 260px;
+    max-height: none;
+    border-radius: 16px;
+  }
+  body.home .tx-container .section-head { padding: 12px 14px 11px; }
+  body.home .tx-scroll-area {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 8px;
+    gap: 8px;
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+  body.home .tx-scroll-area::-webkit-scrollbar { display: none; }
+  body.home #txReal .tx-item,
+  body.home #txSkeleton .tx-item { min-height: 56px; padding: 10px 12px; }
+  body.home #txReal .tx-title { font-size: 11.5px; font-weight: 500; }
+  body.home #txReal .tx-amount { font-size: 11.5px; font-weight: 600; }
+  body.home #txReal .tx-meta { font-size: 9.5px; margin-top: 3px; }
+  body.home .tx-more { height: 40px; }
+}
