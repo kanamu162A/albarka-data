@@ -41,7 +41,6 @@ export async function buildRegistrationOptions(user, existingCredentials = []) {
     rpID: RP_ID,
     userID: Buffer.from(String(user.id)),
     userName: user.email || user.phone || String(user.id),
-    userDisplayName: user.fullName || user.name || user.email || 'Albarka user',
     attestationType: 'none',
     excludeCredentials: existingCredentials.map((c) => ({
       id: c.credentialId,

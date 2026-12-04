@@ -474,7 +474,7 @@ export async function webauthnLoginBegin(req, res, next) {
     }
 
     const { rows } = await query(
-      `SELECT id, email, phone, full_name AS "fullName", name
+      `SELECT id, email, phone, name
          FROM users
         WHERE LOWER(email) = $1 OR phone = $1
         LIMIT 1`,
