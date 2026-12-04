@@ -88,6 +88,16 @@
     body.home #txReal .tx-status.refunded { background: #eaf1ff !important; color: #1d4ed8 !important; }
     body.home #txReal .tx-amount { flex: none !important; margin-left: auto !important; font-size: 12.5px !important; font-weight: 700 !important; color: #0b1226 !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
   </style>
+  <style id="tx-height">
+    /* Recent transactions box: 25% shorter on phones and tablets */
+    @media (max-width: 1023px) {
+      body.home .tx-container { flex: 3 1 0 !important; }
+      body.home .activity-column::after { content: ""; flex: 1 1 0; }
+    }
+    @media (min-width: 1024px) {
+      body.home .tx-container #txReal.tx-scroll-area { max-height: 45vh !important; }
+    }
+  </style>
 </head>
 <body class="home">
 
