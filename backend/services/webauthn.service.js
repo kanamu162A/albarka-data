@@ -5,43 +5,23 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from '@simplewebauthn/server';
-import { env } from '../env/env.js';
-
-/*
-  REQUIRED ENV VARS (add to .env):
-
-    WEBAUTHN_RP_ID        = albarkadata.com          (no protocol, no path, no port)
-    WEBAUTHN_RP_NAME      = Albarka Data
-    WEBAUTHN_ORIGIN       = https://albarkadata.com  (full origin, no trailing slash)
-
-  Local dev:
-    WEBAUTHN_RP_ID        = localhost
-    WEBAUTHN_ORIGIN       = http://localhost:3000
-
-  On Render with custom domain albarkadata.com:
-    WEBAUTHN_RP_ID        = albarkadata.com
-    WEBAUTHN_ORIGIN       = https://albarkadata.com
-
-  NOTE: RP_ID must be a registrable domain suffix of the ORIGIN's host.
-        https://www.albarkadata.com origin requires RP_ID = albarkadata.com
-        (www is a subdomain — allowed).
-*/
 
 const RP_ID   = process.env.WEBAUTHN_RP_ID   || 'localhost';
 const RP_NAME = process.env.WEBAUTHN_RP_NAME || 'Albarka Data';
 const ORIGIN  = process.env.WEBAUTHN_ORIGIN  || 'http://localhost:3000';
 
-// Challenges are short-lived (< 60s). In-memory is fine for single-instance,
-// but use Redis/DB if you scale horizontally.
-const challengeStore = new Map(); // key: `${userId}:${type}` -> challenge
-const CHALLENGE_TTL = 5 * 60 * 1000; // 5 min
+// Unified challenge storage
+const challengeStore = new Map();
+const CHALLENGE_TTL = 5 * 60 * 1000;
 
-function setChallenge(userId, type, challenge) {
-  const key = `${userId}:${type}`;
-  challengeStore.set(key, { challenge, expires: Date.now() + CHALLENGE_TTL });
+export function setChallenge(userId, type, challenge) {
+  challengeStore.set(`${userId}:${type}`, {
+    challenge,
+    expires: Date.now() + CHALLENGE_TTL,
+  });
 }
 
-function takeChallenge(userId, type) {
+export function takeChallenge(userId, type) {
   const key = `${userId}:${type}`;
   const entry = challengeStore.get(key);
   challengeStore.delete(key);
@@ -53,7 +33,7 @@ export function getRpConfig() {
   return { rpId: RP_ID, rpName: RP_NAME, origin: ORIGIN };
 }
 
-/* ── REGISTRATION ─────────────────────────────────────── */
+/* ── Registration ─────────────────────────────────────── */
 
 export async function buildRegistrationOptions(user, existingCredentials = []) {
   const options = await generateRegistrationOptions({
@@ -64,7 +44,7 @@ export async function buildRegistrationOptions(user, existingCredentials = []) {
     userDisplayName: user.fullName || user.name || user.email || 'Albarka user',
     attestationType: 'none',
     excludeCredentials: existingCredentials.map((c) => ({
-      id: Buffer.from(c.credentialId, 'base64url'),
+      id: c.credentialId,
       type: 'public-key',
       transports: c.transports || [],
     })),
@@ -73,15 +53,15 @@ export async function buildRegistrationOptions(user, existingCredentials = []) {
       userVerification: 'preferred',
       authenticatorAttachment: 'platform',
     },
-    supportedAlgorithmIDs: [-7, -257], // ES256, RS256
+    supportedAlgorithmIDs: [-7, -257],
   });
 
   setChallenge(user.id, 'register', options.challenge);
   return options;
 }
 
-export async function verifyRegistration(user, response, expectedChallenge) {
-  const challenge = expectedChallenge || takeChallenge(user.id, 'register');
+export async function verifyRegistration(user, response) {
+  const challenge = takeChallenge(user.id, 'register');
   if (!challenge) {
     throw new Error('Registration challenge expired. Please try again.');
   }
@@ -98,20 +78,21 @@ export async function verifyRegistration(user, response, expectedChallenge) {
     throw new Error('Biometric registration could not be verified.');
   }
 
+  // v13+ returns credential under registrationInfo.credential
   const { credential, credentialDeviceType, credentialBackedUp } =
     verification.registrationInfo;
 
   return {
-    credentialId: Buffer.from(credential.id, 'base64url').toString('base64url'),
+    credentialId: credential.id,
     publicKey: Buffer.from(credential.publicKey).toString('base64url'),
     counter: credential.counter,
     deviceType: credentialDeviceType,
     backedUp: credentialBackedUp,
-    transports: response.response?.transports || [],
+    transports: credential.transports || [],
   };
 }
 
-/* ── AUTHENTICATION ───────────────────────────────────── */
+/* ── Authentication ───────────────────────────────────── */
 
 export async function buildAuthenticationOptions(user, credentials = []) {
   if (!credentials.length) {
@@ -122,7 +103,7 @@ export async function buildAuthenticationOptions(user, credentials = []) {
     rpID: RP_ID,
     userVerification: 'preferred',
     allowCredentials: credentials.map((c) => ({
-      id: Buffer.from(c.credentialId, 'base64url'),
+      id: c.credentialId,
       type: 'public-key',
       transports: c.transports || [],
     })),
@@ -132,19 +113,25 @@ export async function buildAuthenticationOptions(user, credentials = []) {
   return options;
 }
 
-export async function verifyLogin(response, expectedChallenge, storedCredential) {
+export async function verifyLogin(userId, response, storedCredential) {
+  const challenge = takeChallenge(userId, 'login');
+  if (!challenge) {
+    throw new Error('Login challenge expired. Please try again.');
+  }
+
   if (!storedCredential) {
     throw new Error('Credential not found for this device.');
   }
 
+  // v13+ uses `credential` field, not `authenticator`
   const verification = await verifyAuthenticationResponse({
     response,
-    expectedChallenge,
+    expectedChallenge: challenge,
     expectedOrigin: ORIGIN,
     expectedRPID: RP_ID,
-    authenticator: {
-      credentialID: Buffer.from(storedCredential.credentialId, 'base64url'),
-      credentialPublicKey: Buffer.from(storedCredential.publicKey, 'base64url'),
+    credential: {
+      id: storedCredential.credentialId,
+      publicKey: Buffer.from(storedCredential.publicKey, 'base64url'),
       counter: Number(storedCredential.counter) || 0,
       transports: storedCredential.transports || [],
     },
@@ -158,8 +145,4 @@ export async function verifyLogin(response, expectedChallenge, storedCredential)
   return {
     newCounter: verification.authenticationInfo.newCounter,
   };
-}
-
-export function consumeLoginChallenge(userId) {
-  return takeChallenge(userId, 'login');
 }

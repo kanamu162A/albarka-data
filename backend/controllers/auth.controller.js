@@ -84,11 +84,11 @@ async function saveCredential(userId, info) {
        (user_id, credential_id, public_key, counter, transports, device_type, backed_up)
      VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
      ON CONFLICT (credential_id) DO UPDATE
-       SET public_key  = EXCLUDED.public_key,
-           counter     = EXCLUDED.counter,
-           transports  = EXCLUDED.transports,
-           device_type = EXCLUDED.device_type,
-           backed_up   = EXCLUDED.backed_up,
+       SET public_key   = EXCLUDED.public_key,
+           counter      = EXCLUDED.counter,
+           transports   = EXCLUDED.transports,
+           device_type  = EXCLUDED.device_type,
+           backed_up    = EXCLUDED.backed_up,
            last_used_at = NOW()`,
     [
       userId,
@@ -131,7 +131,7 @@ function signToken(user) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   REGISTER (unchanged)
+   REGISTER
    ════════════════════════════════════════════════════════════ */
 export async function register(req, res, next) {
   try {
@@ -153,7 +153,7 @@ export async function register(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   LOGIN (unchanged)
+   LOGIN (password)
    ════════════════════════════════════════════════════════════ */
 export async function login(req, res, next) {
   try {
@@ -182,7 +182,7 @@ export async function login(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   SET PIN (unchanged)
+   SET PIN
    ════════════════════════════════════════════════════════════ */
 export async function setPin(req, res, next) {
   try {
@@ -197,7 +197,7 @@ export async function setPin(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   VERIFY PIN (unchanged)
+   VERIFY PIN
    ════════════════════════════════════════════════════════════ */
 export async function verifyPin(req, res, next) {
   try {
@@ -221,7 +221,7 @@ export async function verifyPin(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   GET ME (unchanged)
+   GET ME
    ════════════════════════════════════════════════════════════ */
 export async function getMe(req, res, next) {
   try {
@@ -234,7 +234,7 @@ export async function getMe(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   FORGOT PASSWORD (unchanged)
+   FORGOT PASSWORD
    ════════════════════════════════════════════════════════════ */
 export async function forgotPassword(req, res, next) {
   try {
@@ -253,7 +253,7 @@ export async function forgotPassword(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   VERIFY RESET TOKEN (unchanged)
+   VERIFY RESET TOKEN
    ════════════════════════════════════════════════════════════ */
 export async function verifyResetToken(req, res, next) {
   try {
@@ -279,7 +279,7 @@ export async function verifyResetToken(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   RESET PASSWORD (unchanged)
+   RESET PASSWORD
    ════════════════════════════════════════════════════════════ */
 export async function resetPassword(req, res, next) {
   try {
@@ -306,7 +306,7 @@ export async function resetPassword(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   CHANGE PASSWORD (unchanged)
+   CHANGE PASSWORD
    ════════════════════════════════════════════════════════════ */
 export async function changePassword(req, res, next) {
   try {
@@ -334,7 +334,7 @@ export async function changePassword(req, res, next) {
 
 /* ════════════════════════════════════════════════════════════
    GET /auth/pin-status
-   Now checks webauthn_credentials table → hasBiometric
+   Returns hasPin + hasBiometric + real biometricCredentialId
    ════════════════════════════════════════════════════════════ */
 export async function pinStatus(req, res, next) {
   try {
@@ -347,16 +347,19 @@ export async function pinStatus(req, res, next) {
     );
     if (!rows.length) return error(res, 'User not found', 404, 'USER_NOT_FOUND');
 
-    const credCount = await query(
-      `SELECT COUNT(*)::int AS n FROM webauthn_credentials WHERE user_id = $1`,
+    const credRows = await query(
+      `SELECT credential_id FROM webauthn_credentials
+        WHERE user_id = $1
+        ORDER BY created_at DESC
+        LIMIT 1`,
       [userId]
     );
-    const hasBiometric = (credCount.rows[0]?.n || 0) > 0;
+    const biometricCredentialId = credRows.rows[0]?.credential_id || null;
 
     return success(res, {
       hasPin: !!rows[0].pin_hash,
-      hasBiometric,
-      biometricCredentialId: null,
+      hasBiometric: !!biometricCredentialId,
+      biometricCredentialId,
     });
   } catch (err) {
     next(err);
@@ -364,7 +367,7 @@ export async function pinStatus(req, res, next) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   WEBAUTHN — REGISTER (begin / verify)
+   WEBAUTHN — REGISTER (requires JWT)
    ════════════════════════════════════════════════════════════ */
 export async function webauthnRegisterBegin(req, res, next) {
   try {
@@ -382,7 +385,7 @@ export async function webauthnRegisterBegin(req, res, next) {
         req.user.fullName || req.user.name || req.user.email || 'Albarka user',
       attestationType: 'none',
       excludeCredentials: existing.map((c) => ({
-        id: Buffer.from(c.credentialId, 'base64url'),
+        id: c.credentialId,                 // v13+ accepts base64url string
         type: 'public-key',
         transports: c.transports || [],
       })),
@@ -408,7 +411,12 @@ export async function webauthnRegisterVerify(req, res, next) {
 
     const challenge = takeChallenge(userId, 'register');
     if (!challenge) {
-      return error(res, 'Registration challenge expired. Please try again.', 400, 'CHALLENGE_EXPIRED');
+      return error(
+        res,
+        'Registration challenge expired. Please try again.',
+        400,
+        'CHALLENGE_EXPIRED'
+      );
     }
 
     const verification = await verifyRegistrationResponse({
@@ -427,60 +435,94 @@ export async function webauthnRegisterVerify(req, res, next) {
       verification.registrationInfo;
 
     const info = {
-      credentialId: Buffer.from(credential.id, 'base64url').toString('base64url'),
+      credentialId: credential.id, // already base64url in v13+
       publicKey:    Buffer.from(credential.publicKey).toString('base64url'),
       counter:      credential.counter,
       deviceType:   credentialDeviceType,
       backedUp:     credentialBackedUp,
-      transports:   req.body?.response?.transports || [],
+      transports:   req.body?.response?.transports ||
+                    credential.transports || [],
     };
 
     await saveCredential(userId, info);
 
-    return success(res, { credentialId: info.credentialId }, 'Biometric registered successfully.');
+    return success(
+      res,
+      { credentialId: info.credentialId },
+      'Biometric registered successfully.'
+    );
   } catch (err) {
+    if (typeof err?.message === 'string' && err.message.includes('challenge')) {
+      return error(res, err.message, 400, 'CHALLENGE_EXPIRED');
+    }
     next(err);
   }
 }
 
 /* ════════════════════════════════════════════════════════════
-   WEBAUTHN — LOGIN (begin / verify)
+   WEBAUTHN — LOGIN (PUBLIC — no JWT required)
+   Body: { email }  → identify user, return options + userId
    ════════════════════════════════════════════════════════════ */
 export async function webauthnLoginBegin(req, res, next) {
   try {
-    const userId = req.user?.id;
-    if (!userId) return error(res, 'Not authenticated', 401, 'UNAUTHORIZED');
+    const identifier = String(
+      req.body?.email || req.body?.identifier || ''
+    ).trim().toLowerCase();
 
-    const creds = await getCredentialsForUser(userId);
+    if (!identifier) {
+      return error(res, 'Email or identifier is required.', 400, 'VALIDATION_ERROR');
+    }
+
+    const { rows } = await query(
+      `SELECT id, email, phone, full_name AS "fullName", name
+         FROM users
+        WHERE LOWER(email) = $1 OR phone = $1
+        LIMIT 1`,
+      [identifier]
+    );
+    const user = rows[0];
+    if (!user) {
+      return error(res, 'No account found with that email or phone number.', 404, 'USER_NOT_FOUND');
+    }
+
+    const creds = await getCredentialsForUser(user.id);
     if (!creds.length) {
-      return error(res, 'No biometric credentials are registered for this account.', 400, 'NO_BIOMETRIC');
+      return error(
+        res,
+        'No biometric credentials are registered for this account.',
+        400,
+        'NO_BIOMETRIC'
+      );
     }
 
     const options = await generateAuthenticationOptions({
       rpID: RP_ID,
       userVerification: 'preferred',
       allowCredentials: creds.map((c) => ({
-        id: Buffer.from(c.credentialId, 'base64url'),
+        id: c.credentialId,
         type: 'public-key',
         transports: c.transports || [],
       })),
     });
 
-    setChallenge(userId, 'login', options.challenge);
-    return success(res, options);
+    setChallenge(user.id, 'login', options.challenge);
+
+    // userId echoed back so the client can send it on verify
+    return success(res, { ...options, userId: user.id });
   } catch (err) {
     next(err);
   }
 }
 
+/* ════════════════════════════════════════════════════════════
+   WEBAUTHN — LOGIN VERIFY (PUBLIC)
+   Body: { userId, ...assertion }
+   ════════════════════════════════════════════════════════════ */
 export async function webauthnLoginVerify(req, res, next) {
   try {
-    const userId = req.user?.id;
-    if (!userId) return error(res, 'Not authenticated', 401, 'UNAUTHORIZED');
-
-    const challenge = takeChallenge(userId, 'login');
-    if (!challenge) {
-      return error(res, 'Login challenge expired. Please try again.', 400, 'CHALLENGE_EXPIRED');
+    const userId = req.body?.userId ?? req.body?.user_id;
+    if (!userId) {
+      return error(res, 'userId is required.', 400, 'VALIDATION_ERROR');
     }
 
     const credentialId = String(req.body?.id || '').trim();
@@ -488,9 +530,19 @@ export async function webauthnLoginVerify(req, res, next) {
       return error(res, 'Credential id is required.', 400, 'VALIDATION_ERROR');
     }
 
+    const challenge = takeChallenge(userId, 'login');
+    if (!challenge) {
+      return error(
+        res,
+        'Login challenge expired. Please try again.',
+        400,
+        'CHALLENGE_EXPIRED'
+      );
+    }
+
     const stored = await findCredential(userId, credentialId);
     if (!stored) {
-      return error(res, 'Credential not found.', 400, 'CREDENTIAL_NOT_FOUND');
+      return error(res, 'Credential not found for this device.', 400, 'CREDENTIAL_NOT_FOUND');
     }
 
     const verification = await verifyAuthenticationResponse({
@@ -498,9 +550,9 @@ export async function webauthnLoginVerify(req, res, next) {
       expectedChallenge: challenge,
       expectedOrigin: ORIGIN,
       expectedRPID: RP_ID,
-      authenticator: {
-        credentialID: Buffer.from(stored.credentialId, 'base64url'),
-        credentialPublicKey: Buffer.from(stored.publicKey, 'base64url'),
+      credential: {
+        id: stored.credentialId,
+        publicKey: Buffer.from(stored.publicKey, 'base64url'),
         counter: Number(stored.counter) || 0,
         transports: stored.transports || [],
       },
@@ -511,27 +563,33 @@ export async function webauthnLoginVerify(req, res, next) {
       return error(res, 'Biometric verification failed.', 401, 'BIOMETRIC_INVALID');
     }
 
-    await updateCredentialCounter(userId, stored.credentialId, verification.authenticationInfo.newCounter);
+    await updateCredentialCounter(
+      userId,
+      stored.credentialId,
+      verification.authenticationInfo.newCounter
+    );
 
-    const token = signToken(req.user);
+    const { rows } = await query(
+      `SELECT id, email FROM users WHERE id = $1 LIMIT 1`,
+      [userId]
+    );
+    if (!rows.length) return error(res, 'User not found.', 404, 'USER_NOT_FOUND');
+
+    const token = signToken(rows[0]);
     return success(res, { token }, 'Fingerprint verified.');
   } catch (err) {
+    if (typeof err?.message === 'string' && err.message.includes('challenge')) {
+      return error(res, err.message, 400, 'CHALLENGE_EXPIRED');
+    }
     next(err);
   }
 }
 
 /* ════════════════════════════════════════════════════════════
-   LEGACY ALIASES — kept so existing callers don't break
-   ════════════════════════════════════════════════════════════
-   Your routes / other pages may still POST to:
-     /auth/verify-biometric     (previously: compare credentialId string)
-     /auth/register-biometric   (previously: save credentialId string)
-
-   They now delegate to the WebAuthn flow so the browser's real
-   assertion is verified cryptographically.
+   LEGACY ALIASES
    ════════════════════════════════════════════════════════════ */
 export const verifyBiometric   = webauthnLoginVerify;
-export const registerBiometric = webauthnRegisterBegin;
+export const registerBiometric = webauthnRegisterVerify;
 
 /* ════════════════════════════════════════════════════════════
    LOGOUT — canonical + legacy alias
@@ -547,8 +605,6 @@ async function clearUserSecrets(userId) {
       WHERE id = $1`,
     [userId]
   );
-  // Also drop any registered WebAuthn credentials so re-login
-  // starts clean and the PIN setup flow runs again.
   await query(`DELETE FROM webauthn_credentials WHERE user_id = $1`, [userId]);
 }
 
