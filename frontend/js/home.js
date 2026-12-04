@@ -426,7 +426,7 @@ let currentTx = null;
 let currentUser = null;
 
 const REFRESH_INTERVAL_MS = 30_000;
-const TX_LIMIT = 5;
+const TX_LIMIT = 8;
 let refreshTimer = null;
 let txOnScreen = false;
 let lastFingerprint = '';
