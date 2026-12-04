@@ -216,18 +216,18 @@ async function biometricLogin() {
     const options = startJson.data || startJson;
     if (!options.challenge) throw new Error('Server did not return a challenge.');
 
-    const publicKey = {
-      challenge: base64urlToBuffer(options.challenge),
-      rpId: options.rpId || window.location.hostname,
-      timeout: options.timeout || 60000,
-      userVerification: options.userVerification || 'preferred',
-      allowCredentials: (options.allowCredentials || []).map(c => ({
-        id: base64urlToBuffer(c.id),
-        type: c.type || 'public-key',
-        transports: c.transports,
-      })),
-    };
-
+const publicKey = {
+  challenge: base64urlToBuffer(options.challenge),
+  // FORCE the rpId to match the current domain
+  rpId: window.location.hostname, 
+  timeout: options.timeout || 60000,
+  userVerification: options.userVerification || 'preferred',
+  allowCredentials: (options.allowCredentials || []).map(c => ({
+    id: base64urlToBuffer(c.id),
+    type: c.type || 'public-key',
+    transports: c.transports,
+  })),
+};
     const assertion = await navigator.credentials.get({ publicKey });
     if (!assertion) throw new Error('Biometric cancelled.');
 
