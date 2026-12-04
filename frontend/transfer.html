@@ -85,6 +85,38 @@
   .row span { color: #5666a8; }
   .home { background: linear-gradient(135deg, #3d5bff, #1b2fb0); color: #fff; box-shadow: 0 16px 26px -14px rgba(31,56,204,.8); }
   .thanks { color: #6574b0; }
+
+  /* Slim layout */
+  body { align-items: center; padding: 0; }
+  main { max-width: 360px; min-height: 100vh; min-height: 100dvh; padding: 18px 22px calc(18px + env(safe-area-inset-bottom)); }
+  .brand { font-size: 12.5px; }
+  .content { padding: 16px 0; }
+  .orb { width: 108px; height: 108px; margin-bottom: 16px; }
+  .orb::after { inset: 14px; }
+  .icon { width: 58px; height: 58px; border-radius: 18px; }
+  .icon svg { width: 26px; height: 26px; }
+  .badge { padding: 4px 11px; font-size: 9px; }
+  h1 { margin: 12px 0 8px; font-size: 20px; }
+  .lead { max-width: 290px; font-size: 12px; line-height: 1.65; }
+  .card { margin-top: 18px; padding: 2px 13px; border-radius: 14px; }
+  .row { padding: 9px 0; gap: 11px; }
+  .tick { width: 29px; height: 29px; border-radius: 9px; }
+  .tick svg { width: 14px; height: 14px; }
+  .row b { font-size: 11.5px; }
+  .row span { font-size: 10.5px; margin-top: 1px; }
+  .home { height: 42px; border-radius: 12px; font-size: 12.5px; font-weight: 600; }
+  .home svg { width: 15px; height: 15px; }
+  .thanks { margin-top: 9px; font-size: 10px; }
+  .home.loading { pointer-events: none; opacity: .85; }
+  .home.loading svg { display: none; }
+  .home.loading::before { content: ""; width: 15px; height: 15px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Desktop and tablet: centred panel */
+  @media (min-width: 640px) {
+    body { padding: 28px; }
+    main { max-width: 400px; min-height: 0; padding: 24px 30px 20px; background: rgba(255,255,255,.82); border: 1px solid #d3ddff; border-radius: 24px; box-shadow: 0 30px 60px -32px rgba(31,56,204,.45); }
+    .home:hover { filter: brightness(1.1); }
+  }
 </style>
 </head>
 <body>
@@ -116,11 +148,29 @@
     </div>
   </div>
 
-  <a class="home" href="/">
+  <a class="home" id="homeBtn" href="/">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-    Back to Home
+    <span id="homeText">Back to Home</span>
   </a>
   <p class="thanks">Your other services are available on the home page.</p>
 </main>
+<script>
+  var btn = document.getElementById('homeBtn'), txt = document.getElementById('homeText');
+  btn.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (btn.classList.contains('loading')) return;
+    btn.classList.add('loading');
+    btn.setAttribute('aria-busy', 'true');
+    txt.textContent = 'Loading…';
+    setTimeout(function () { window.location.href = btn.href; }, 350);
+  });
+  // reset if the user returns with the browser back button
+  window.addEventListener('pageshow', function () {
+    btn.classList.remove('loading');
+    btn.removeAttribute('aria-busy');
+    txt.textContent = 'Back to Home';
+  });
+</script>
 </body>
 </html>
