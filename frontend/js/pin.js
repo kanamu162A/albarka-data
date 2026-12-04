@@ -1,11 +1,10 @@
 // frontend/js/pin.js
 // ============================================================
 // Shatova / Albarka — PIN gate (setup + verify + fingerprint)
-//   • Professional loading states
-//   • Green feedback for success, red for errors
-//   • Working WebAuthn biometric login
-//   • Biometric enrollment prompt after PIN setup / login
-//   • Slim logout + always-available WhatsApp support
+//   • WebAuthn login is PUBLIC (no JWT required) → sends email
+//   • Registration sends transports at top level (v13+ format)
+//   • Never overrides rpId (uses server-provided value)
+//   • Handles userId round-trip
 // ============================================================
 
 const API_BASE = '/api/v1';
@@ -34,8 +33,31 @@ function getToken() {
   return null;
 }
 
+function getCachedUser() {
+  for (const store of [localStorage, sessionStorage]) {
+    for (const key of ['user', 'shatova_user', 'auth_user']) {
+      try {
+        const raw = store.getItem(key);
+        if (!raw) continue;
+        const obj = JSON.parse(raw);
+        if (obj && (obj.email || obj.phone)) return obj;
+      } catch { /* ignore */ }
+    }
+  }
+  return null;
+}
+
+function cacheUser(user) {
+  try {
+    const existing = getCachedUser() || {};
+    const merged = { ...existing, ...user };
+    localStorage.setItem('user', JSON.stringify(merged));
+  } catch { /* ignore */ }
+}
+
 function clearAuth() {
-  ['token', 'shatova_token', 'access_token', 'user'].forEach(k => {
+  ['token', 'shatova_token', 'access_token', 'user',
+   'shatova_user', 'auth_user'].forEach(k => {
     localStorage.removeItem(k);
     sessionStorage.removeItem(k);
   });
@@ -91,6 +113,7 @@ const state = {
   logoutBusy: false,
   bioBusy: false,
   enrollBusy: false,
+  user: null,               // { email, phone, ... } — for public biometric login
 };
 
 /* ── HELPERS ─────────────────────────────────────────────── */
@@ -186,7 +209,38 @@ function webAuthnSupported() {
       && !!(navigator.credentials && navigator.credentials.get);
 }
 
-/* ── BIOMETRIC LOGIN (verify only — user already enrolled) ── */
+/**
+ * Make sure we have the user's email cached so the public
+ * biometric-login endpoint can identify them.
+ */
+async function ensureUserIdentity() {
+  if (state.user && (state.user.email || state.user.phone)) return state.user;
+
+  const cached = getCachedUser();
+  if (cached && (cached.email || cached.phone)) {
+    state.user = cached;
+    return cached;
+  }
+
+  // Fallback: ask the server who we are (requires JWT)
+  const token = getToken();
+  if (!token) return null;
+
+  try {
+    const res = await fetch(API_BASE + '/auth/me', { headers: authHeaders() });
+    const json = await res.json().catch(() => ({}));
+    const u = (json && (json.data?.user || json.user || json.data)) || null;
+    if (u && (u.email || u.phone)) {
+      state.user = u;
+      cacheUser(u);
+      return u;
+    }
+  } catch { /* ignore */ }
+
+  return null;
+}
+
+/* ── BIOMETRIC LOGIN (public endpoint) ───────────────────── */
 async function biometricLogin() {
   if (state.bioBusy || state.busy) return;
 
@@ -203,35 +257,49 @@ async function biometricLogin() {
   showLoadingState('Checking biometrics', 'Touch the sensor to continue');
 
   try {
-    const startRes = await fetch(API_BASE + '/auth/webauthn/login/begin', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({}),
-    });
-    const startJson = await startRes.json().catch(() => ({}));
-    if (!startRes.ok || !startJson.success) {
-      throw new Error(startJson.message || 'Could not start biometric login.');
+    // ── 0. Identify the user (email/phone) ─────────────────
+    const user = await ensureUserIdentity();
+    const identifier = user?.email || user?.phone;
+    if (!identifier) {
+      throw new Error('Could not identify your account. Please log in with your password first.');
     }
 
-    const options = startJson.data || startJson;
-    if (!options.challenge) throw new Error('Server did not return a challenge.');
+    // ── 1. Begin ───────────────────────────────────────────
+    const beginRes = await fetch(API_BASE + '/auth/webauthn/login/begin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },  // public — no JWT needed
+      body: JSON.stringify({ email: identifier }),
+    });
+    const beginJson = await beginRes.json().catch(() => ({}));
+    if (!beginRes.ok || !beginJson.success) {
+      throw new Error(beginJson.message || 'Could not start biometric login.');
+    }
 
-const publicKey = {
-  challenge: base64urlToBuffer(options.challenge),
-  // FORCE the rpId to match the current domain
-  rpId: window.location.hostname, 
-  timeout: options.timeout || 60000,
-  userVerification: options.userVerification || 'preferred',
-  allowCredentials: (options.allowCredentials || []).map(c => ({
-    id: base64urlToBuffer(c.id),
-    type: c.type || 'public-key',
-    transports: c.transports,
-  })),
-};
+    const options = beginJson.data || beginJson;
+    if (!options.challenge) throw new Error('Server did not return a challenge.');
+    const userId = options.userId ?? options.user_id;
+    if (!userId) throw new Error('Server did not return a userId.');
+
+    // ── 2. Ask the browser ─────────────────────────────────
+    // IMPORTANT: use the server-provided rpId. Do NOT override it.
+    const publicKey = {
+      challenge: base64urlToBuffer(options.challenge),
+      rpId: options.rpId,                         // ← server value, e.g. "albarkadata.com"
+      timeout: options.timeout || 60000,
+      userVerification: options.userVerification || 'preferred',
+      allowCredentials: (options.allowCredentials || []).map(c => ({
+        id: base64urlToBuffer(c.id),
+        type: c.type || 'public-key',
+        transports: c.transports,
+      })),
+    };
+
     const assertion = await navigator.credentials.get({ publicKey });
     if (!assertion) throw new Error('Biometric cancelled.');
 
+    // ── 3. Verify on server (public — include userId) ──────
     const payload = {
+      userId,                                     // ← required by new backend
       id: assertion.id,
       rawId: bufferToBase64url(assertion.rawId),
       type: assertion.type,
@@ -247,7 +315,7 @@ const publicKey = {
 
     const verifyRes = await fetch(API_BASE + '/auth/webauthn/login/verify', {
       method: 'POST',
-      headers: authHeaders(),
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
     const verifyJson = await verifyRes.json().catch(() => ({}));
@@ -278,6 +346,8 @@ const publicKey = {
     const name = err && err.name;
     if (name === 'NotAllowedError' || name === 'AbortError') {
       showError('Biometric cancelled. Enter your PIN instead.');
+    } else if (name === 'SecurityError') {
+      showError('This domain is not authorised for biometrics. Use your PIN or contact support.');
     } else {
       showError(err.message || 'Biometric login failed. Please use your PIN.');
     }
@@ -300,7 +370,7 @@ async function enrollBiometric() {
   setEnrollStatus('Follow the prompt on your device…');
 
   try {
-    // 1. Begin
+    // ── 1. Begin (requires JWT) ────────────────────────────
     const beginRes = await fetch(API_BASE + '/auth/webauthn/register/begin', {
       method: 'POST',
       headers: authHeaders(),
@@ -314,20 +384,30 @@ async function enrollBiometric() {
     const options = beginJson.data || beginJson;
     if (!options.challenge) throw new Error('Server did not return a challenge.');
 
+    // Build PublicKeyCredentialCreationOptions (decode buffers)
     const publicKey = {
       ...options,
       challenge: base64urlToBuffer(options.challenge),
       user: { ...options.user, id: base64urlToBuffer(options.user.id) },
       excludeCredentials: (options.excludeCredentials || []).map(c => ({
-        ...c, id: base64urlToBuffer(c.id),
+        ...c,
+        id: base64urlToBuffer(c.id),
       })),
     };
+    // Server already sent rp.id correctly — do NOT override.
+    // Keep whatever `options.rp` contains.
 
-    // 2. Prompt the device
+    // ── 2. Prompt the device ───────────────────────────────
     const cred = await navigator.credentials.create({ publicKey });
     if (!cred) throw new Error('Enrollment cancelled.');
 
-    // 3. Verify on server
+    // Eagerly grab transports (some browsers only expose once)
+    let transports = [];
+    try {
+      transports = cred.response.getTransports?.() || [];
+    } catch { transports = []; }
+
+    // ── 3. Verify on server ────────────────────────────────
     const verifyRes = await fetch(API_BASE + '/auth/webauthn/register/verify', {
       method: 'POST',
       headers: authHeaders(),
@@ -335,10 +415,11 @@ async function enrollBiometric() {
         id: cred.id,
         rawId: bufferToBase64url(cred.rawId),
         type: cred.type,
+        transports,                                       // ← top-level (v13+ format)
         response: {
           clientDataJSON: bufferToBase64url(cred.response.clientDataJSON),
           attestationObject: bufferToBase64url(cred.response.attestationObject),
-          transports: cred.response.getTransports?.() || [],
+          transports,                                     // ← also keep here for safety
         },
       }),
     });
@@ -349,8 +430,8 @@ async function enrollBiometric() {
     }
 
     state.hasBiometric = true;
+    state.biometricCredentialId = verifyJson.data?.credentialId || null;
 
-    // Show green check briefly, then continue to home
     setEnrollStatus('Biometric enabled ✓', 'success');
     enrollYesLabel.textContent = 'Enabled';
     if (lockEl) { lockEl.classList.remove('loading'); lockEl.classList.add('success'); }
@@ -367,6 +448,8 @@ async function enrollBiometric() {
     const name = err && err.name;
     if (name === 'NotAllowedError' || name === 'AbortError') {
       setEnrollStatus('Cancelled. You can enable it later in settings.', 'error');
+    } else if (name === 'InvalidStateError') {
+      setEnrollStatus('This device is already registered. Try logging in with biometrics.', 'error');
     } else {
       setEnrollStatus(err.message || 'Enrollment failed. You can enable it later.', 'error');
     }
@@ -396,26 +479,15 @@ function restoreKeypad() {
 }
 
 /**
- * Show the enrollment prompt.
  * @param {object} opts
  * @param {'post-setup'|'post-login'} opts.context
  */
 function showEnrollPrompt({ context = 'post-setup' } = {}) {
-  if (!enrollEl) {
-    // Element missing → just go to home
-    location.href = HOME_URL;
-    return;
-  }
-
-  if (!webAuthnSupported()) {
-    // Silent skip — user's device can't do biometrics
-    location.href = HOME_URL;
-    return;
-  }
+  if (!enrollEl) { location.href = HOME_URL; return; }
+  if (!webAuthnSupported()) { location.href = HOME_URL; return; }
 
   state.enrollContext = context;
 
-  // Reset UI
   setEnrollStatus('');
   enrollYesBtn.disabled = false;
   enrollYesBtn.classList.remove('busy');
@@ -435,14 +507,9 @@ function showEnrollPrompt({ context = 'post-setup' } = {}) {
     }
   }
 
-  // Swap the keypad for the prompt
   hideKeypadForEnroll();
   enrollEl.hidden = false;
-
-  // Update titles
   setTitles('One last step', 'You can change this later in settings');
-
-  // If user already registered once in this session, don't nag again
   sessionStorage.setItem('bioPromptShown', '1');
 }
 
@@ -538,7 +605,7 @@ async function onComplete() {
   if (state.stage === 'confirm') return savePin();
 }
 
-/* ── SAVE PIN (setup flow) ───────────────────────────────── */
+/* ── SAVE PIN ────────────────────────────────────────────── */
 async function savePin() {
   if (state.pin !== state.firstPin) {
     showError('The PINs you entered do not match. Please try again.');
@@ -560,10 +627,6 @@ async function savePin() {
       if (lockEl) { lockEl.classList.remove('loading'); lockEl.classList.add('success'); }
       setTitles('PIN created', 'One more step to unlock faster');
 
-      // ── KEY CHANGE ──────────────────────────────────────
-      // Instead of redirecting immediately, offer biometric.
-      // If the user already has a biometric registered, skip
-      // straight to home.
       state.busy = false;
       setPadEnabled(true);
 
@@ -637,7 +700,6 @@ if (padEl) {
 
 document.addEventListener('keydown', (e) => {
   if (state.busy || state.enrollBusy) return;
-  // Ignore keys while enrollment prompt is visible
   if (enrollEl && !enrollEl.hidden) return;
   if (e.key >= '0' && e.key <= '9') pushDigit(e.key);
   else if (e.key === 'Backspace') backspace();
@@ -645,24 +707,21 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter' && state.pin.length === PIN_LENGTH) onComplete();
 });
 
-/* ── BIOMETRIC BUTTON ────────────────────────────────────── */
 if (bioBtn) {
   bioBtn.addEventListener('click', biometricLogin);
 }
 
-/* ── ENROLLMENT PROMPT BUTTONS ───────────────────────────── */
 if (enrollYesBtn) {
   enrollYesBtn.addEventListener('click', enrollBiometric);
 }
 
 if (enrollNoBtn) {
   enrollNoBtn.addEventListener('click', () => {
-    // Skip → home
     location.href = HOME_URL;
   });
 }
 
-/* ── BOTTOM BUTTON — Log Out / Cancel (slim) ─────────────── */
+/* ── BOTTOM BUTTON — Log Out / Cancel ────────────────────── */
 if (bottomBtn) {
   bottomBtn.addEventListener('click', async () => {
     if (state.logoutBusy) return;
@@ -695,7 +754,7 @@ if (bottomBtn) {
   });
 }
 
-/* ── SUPPORT / WHATSAPP BUTTON ───────────────────────────── */
+/* ── SUPPORT / WHATSAPP ──────────────────────────────────── */
 if (supportBtn) {
   supportBtn.addEventListener('click', () => {
     const message = encodeURIComponent(SUPPORT_MESSAGE);
@@ -718,6 +777,9 @@ if (supportBtn) {
     return;
   }
 
+  // Try to hydrate user identity (email) — needed for public biometric login
+  await ensureUserIdentity();
+
   try {
     const res = await fetch(API_BASE + '/auth/pin-status', { headers: authHeaders() });
     const json = await res.json().catch(() => ({}));
@@ -730,12 +792,9 @@ if (supportBtn) {
     if (state.hasPin) {
       showVerifyMode();
 
-      // If user already has a PIN but no biometric, and we
-      // haven't nudged them this session → offer enrollment.
       if (!state.hasBiometric
           && webAuthnSupported()
           && !sessionStorage.getItem('bioPromptShown')) {
-        // Delay a bit so the user sees the PIN UI first.
         setTimeout(() => showEnrollPrompt({ context: 'post-login' }), 600);
       }
     } else {
