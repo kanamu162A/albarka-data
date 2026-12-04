@@ -18,7 +18,6 @@
 
 <body>
 
-  <!-- HEADER -->
   <div id="app-header"></div>
 
   <main class="app-container settings-page">
@@ -51,54 +50,6 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
         </svg>
       </a>
-    </section>
-
-    <!-- APPEARANCE -->
-    <section class="settings-section">
-      <div class="section-title">Appearance</div>
-
-      <div class="settings-card">
-
-        <!-- THEME -->
-        <div class="settings-row">
-          <div class="row-icon">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-          </div>
-
-          <div class="row-content">
-            <div class="row-title">Dark Mode</div>
-            <div class="row-sub">Switch between light and dark</div>
-          </div>
-
-          <label class="switch">
-            <input type="checkbox" id="themeToggle">
-            <span class="switch-slider"></span>
-          </label>
-        </div>
-
-        <!-- FONT SIZE -->
-        <div class="settings-row">
-          <div class="row-icon">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h12M4 18h8"/>
-            </svg>
-          </div>
-
-          <div class="row-content">
-            <div class="row-title">Font Size</div>
-            <div class="row-sub">Adjust app text size</div>
-          </div>
-
-          <div class="segment" id="fontSizeSegment">
-            <button type="button" data-size="small">A</button>
-            <button type="button" data-size="medium" class="active">A</button>
-            <button type="button" data-size="large">A</button>
-          </div>
-        </div>
-
-      </div>
     </section>
 
     <!-- ACCOUNT -->
@@ -189,33 +140,6 @@
             <span class="switch-slider"></span>
           </label>
         </div>
-
-      </div>
-    </section>
-
-    <!-- PRIVACY & SECURITY -->
-    <section class="settings-section">
-      <div class="section-title">Privacy &amp; Security</div>
-
-      <div class="settings-card">
-
-        <!-- PRIVACY POLICY -->
-        <a class="settings-row link" href="/terms.html#privacy">
-          <div class="row-icon">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-          </div>
-
-          <div class="row-content">
-            <div class="row-title">Privacy Policy</div>
-            <div class="row-sub">How we handle your data</div>
-          </div>
-
-          <svg class="row-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-          </svg>
-        </a>
 
       </div>
     </section>
@@ -313,19 +237,11 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
   <div id="app-nav"></div>
 
-  <!-- AUTH GUARD -->
   <script src="/js/auth-guard.js"></script>
-
-  <!-- API -->
   <script src="/js/api.js"></script>
-
-  <!-- COMPONENTS -->
   <script type="module" src="/js/components.js"></script>
-
-  <!-- SETTINGS LOGIC -->
   <script type="module" src="/js/settings.js"></script>
 
 </body>
