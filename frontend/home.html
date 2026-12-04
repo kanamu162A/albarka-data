@@ -15,7 +15,7 @@
 
   <link rel="stylesheet" href="/css/theme.css?v=7">
   <link rel="stylesheet" href="/css/layout.css?v=7">
-  <link rel="stylesheet" href="/css/home.css?v=20">
+  <link rel="stylesheet" href="/css/home.css?v=9">
   <link rel="stylesheet" href="/css/menu.css?v=7">
 
   <script>
@@ -54,6 +54,19 @@
       return false;
     };
   </script>
+  <style id="tx-fill">
+    /* Only change: the transaction box reaches the bottom of the screen */
+    @media (max-width: 1023px) {
+      body.home { height: 100dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; padding-bottom: 0 !important; min-height: 0 !important; }
+      body.home .app-layout { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; margin-bottom: 0 !important; padding-bottom: 0 !important; }
+      body.home .app-main { flex: 1 1 0 !important; min-height: 0 !important; margin-bottom: 0 !important; padding-bottom: 6px !important; }
+      body.home .app-main > * { flex-shrink: 0 !important; }
+      body.home .activity-column { display: flex !important; flex-direction: column !important; flex: 1 0 200px !important; height: 0 !important; max-height: none !important; margin-bottom: 0 !important; padding-bottom: 0 !important; }
+      body.home .tx-container { display: flex !important; flex-direction: column !important; flex: 1 1 0 !important; min-height: 0 !important; max-height: none !important; margin-bottom: 0 !important; }
+      body.home #txReal:not(.hidden), body.home #txSkeleton:not(.hidden) { display: flex !important; flex-direction: column !important; flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; }
+      body.home #txReal .tx-item, body.home #txSkeleton .tx-item { flex: 1 0 auto !important; }
+    }
+  </style>
 </head>
 <body class="home">
 
@@ -272,7 +285,7 @@
   <script src="/js/auth-guard.js" defer></script>
   <script src="/js/api.js" defer></script>
   <script type="module" src="/js/components.js?v=7"></script>
-  <script type="module" src="/js/home.js?v=20"></script>
+  <script type="module" src="/js/home.js?v=22"></script>
 
   <script>
     window.addEventListener('load', function () {
