@@ -10,7 +10,7 @@ const HOME_URL   = '/home.html';
 const LOGIN_URL  = '/login.html';
 
 // ─── SUPPORT CONFIG (edit this) ────────────────────────────
-const SUPPORT_PHONE   = '2348000000000';
+const SUPPORT_PHONE   = '2347033900695';
 const SUPPORT_MESSAGE = 'Hello Albarka Support, I need help accessing my account.';
 
 /* ── AUTH ────────────────────────────────────────────────── */
@@ -322,7 +322,7 @@ async function biometricLogin() {
     showSuccess('Biometric verified');
     if (lockEl) { lockEl.classList.remove('loading'); lockEl.classList.add('success'); }
     setTitles('Access granted', 'Welcome back. Loading your account');
-    setTimeout(() => { location.href = HOME_URL; }, 900);
+    setTimeout(() => { location.href = HOME_URL; }, 1300);
   } catch (err) {
     if (lockEl) lockEl.classList.remove('loading');
     state.bioBusy = false;
@@ -524,7 +524,7 @@ function showVerifyMode() {
   state.mode = 'verify';
   state.stage = 'enter';
   state.pin = '';
-  setTitles('Welcome back');
+  setTitles('Welcome back', 'Enter your 4-digit PIN to unlock');
   rememberTitles();
   if (lockEl) lockEl.classList.remove('setup', 'loading', 'success');
   if (dotsEl) dotsEl.classList.remove('setup');
@@ -633,7 +633,7 @@ async function savePin() {
 async function verifyPin() {
   state.busy = true;
   setPadEnabled(false);
-  showLoadingState('Verifying your identity', 'Confirming your PIN. This will only take a moment');
+  showLoadingState('Verifying your identity', 'Please wait while we confirm your PIN…');
 
   try {
     const r = await api('/auth/verify-pin', { pin: state.pin });
@@ -643,7 +643,7 @@ async function verifyPin() {
       showSuccess('Identity verified');
       if (lockEl) { lockEl.classList.remove('loading'); lockEl.classList.add('success'); }
       setTitles('Access granted', 'Welcome back. Loading your account');
-      setTimeout(() => { location.href = HOME_URL; }, 700);
+      setTimeout(() => { location.href = HOME_URL; }, 1300);
       return;
     }
 

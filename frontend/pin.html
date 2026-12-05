@@ -9,15 +9,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="/css/pin.css">
+<link rel="stylesheet" href="/css/pin.css?v=3">
 </head>
 
 <body class="pin-page">
+
+<!-- BACKGROUND WAVES -->
+<div class="pin-sea" aria-hidden="true">
+  <svg class="w1" viewBox="0 0 1600 160" preserveAspectRatio="none"><path d="M0 60 C150 20 250 100 400 60 S650 20 800 60 V160 H0 Z"/><path d="M0 60 C150 20 250 100 400 60 S650 20 800 60 V160 H0 Z" transform="translate(800)"/></svg>
+  <svg class="w2" viewBox="0 0 1600 160" preserveAspectRatio="none"><path d="M0 60 C150 20 250 100 400 60 S650 20 800 60 V160 H0 Z"/><path d="M0 60 C150 20 250 100 400 60 S650 20 800 60 V160 H0 Z" transform="translate(800)"/></svg>
+  <svg class="w3" viewBox="0 0 1600 160" preserveAspectRatio="none"><path d="M0 60 C150 20 250 100 400 60 S650 20 800 60 V160 H0 Z"/><path d="M0 60 C150 20 250 100 400 60 S650 20 800 60 V160 H0 Z" transform="translate(800)"/></svg>
+</div>
 
 <main class="pin-wrap">
 
   <!-- LOCK ICON -->
   <div class="pin-lock" id="pinLock">
+    <i class="pin-orbit" aria-hidden="true"></i>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <rect x="4" y="11" width="16" height="10" rx="2"/>
       <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
@@ -25,7 +33,13 @@
   </div>
 
   <!-- TITLE -->
-  <h1 class="pin-title" id="pinTitle">Enter PIN</h1>
+  <h1 class="pin-title" id="pinTitle">Please wait</h1>
+
+  <!-- MESSAGE (top, above the keypad) -->
+  <p class="pin-subtitle" id="pinSubtitle" aria-live="polite">Checking your account…</p>
+
+  <!-- ERROR / STATUS -->
+  <div class="pin-error" id="pinError" role="status"></div>
 
   <!-- DOTS -->
   <div class="pin-dots" id="pinDots">
@@ -34,9 +48,6 @@
     <span class="pin-dot"></span>
     <span class="pin-dot"></span>
   </div>
-
-  <!-- ERROR / STATUS -->
-  <div class="pin-error" id="pinError"></div>
 
   <!-- KEYPAD -->
   <div class="pin-pad" id="pinPad">
@@ -162,15 +173,10 @@
     <span>Need help? Chat with support</span>
   </button>
 
-  <!-- FOOTER SUBTITLE -->
-  <p class="pin-subtitle pin-subtitle--foot" id="pinSubtitle">
-    Unlock to continue
-  </p>
-
 </main>
 
 <script src="/js/api.js"></script>
-<script src="/js/pin.js"></script>
+<script src="/js/pin.js?v=3"></script>
 
 </body>
 </html>
