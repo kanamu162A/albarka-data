@@ -524,7 +524,7 @@ function showVerifyMode() {
   state.mode = 'verify';
   state.stage = 'enter';
   state.pin = '';
-  setTitles('Welcome back', 'Enter your 4-digit PIN to continue');
+  setTitles('Welcome back');
   rememberTitles();
   if (lockEl) lockEl.classList.remove('setup', 'loading', 'success');
   if (dotsEl) dotsEl.classList.remove('setup');

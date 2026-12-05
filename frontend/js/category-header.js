@@ -1,6 +1,6 @@
 // frontend/js/category-header.js
 // ============================================================
-// albarka — Sticky Category Header
+// Albarka data data data data data data data data data data data data data data data data data data data — Sticky Category Header
 // Real ISP brand logos (static-first + inline SVG fallback)
 // Same logo system as airtime / data sections.
 // ============================================================
