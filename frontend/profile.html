@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>albarka - Account</title>
+  <title>Albarka Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data - Account</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,7 +189,7 @@
 
       </div>
 
-      <div class="pr-footer">albarka · v1.0.0</div>
+      <div class="pr-footer">Albarka Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data Data · v1.0.0</div>
 
     </div>
   </main>
@@ -218,6 +218,17 @@
 
   <!-- 2. api base -->
   <script src="/js/api.js"></script>
+
+  <!-- Help & Support opens WhatsApp. Capture phase runs first,
+       so any older handler in profile.js is skipped -->
+  <script>
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#prSupportBtn')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.location.href = 'https://wa.me/2347033900695?text=Hello%20Albarka%20Support%2C%20I%20need%20help.';
+    }, true);
+  </script>
 
   <!-- 3. page logic -->
   <script type="module" src="/js/components.js"></script>
