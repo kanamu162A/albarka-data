@@ -1258,6 +1258,8 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
 @media (prefers-reduced-motion:reduce){.admin-alert-btn.has-alert i,.notif-card.on .nc-ico::after{animation:none}}
 
 .drawer:not(.open){box-shadow:none!important}
+.toast{align-items:flex-start!important;line-height:1.45;cursor:pointer}.toast span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:900px){.toast-container{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}}
 /* ---------- fit shorter screens (laptops / phones) ---------- */
 @media (max-height:900px){
   .sidebar,.drawer{gap:6px!important;padding-top:12px!important}
@@ -1843,7 +1845,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     const t = document.createElement('div'); t.className = `toast ${type}`;
     const i = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
     t.innerHTML = `${i} <span>${esc(msg)}</span>`; c.appendChild(t);
-    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; setTimeout(() => t.remove(), 300); }, 3500);
+    const life = Math.min(14000, Math.max(3500, String(msg).length * 70)); const bye = () => { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; setTimeout(() => t.remove(), 300); }; t.onclick = bye; setTimeout(bye, life);
   }
   window.showToast = toast;
   function hashColor(str) {
@@ -2004,6 +2006,38 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     const msg = detail || 'Cannot reach the server. Data may be outdated.';
     bar.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${esc(msg)} <button type="button" onclick="refreshAll()" style="margin-left:10px;padding:4px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:800;font-size:11px;cursor:pointer;font-family:inherit">Retry</button>`;
   }
+  /* ===== Friendly, polite error messages (explains WHAT happened and WHAT to do) ===== */
+  function friendly(e, ctx) {
+    ctx = ctx || {};
+    const st = e.status, code = String(e.code || '').toUpperCase(), raw = String(e.raw || '').trim(), low = raw.toLowerCase();
+    const ref = ctx.ref ? ` (${ctx.ref})` : '';
+    const d = e.details || {};
+    const when = d.used_at ? ` on ${new Date(d.used_at).toLocaleString('en-NG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '';
+    const mk = (title, text) => ({ title, text });
+    if (st === 0) return mk('Connection problem', 'We could not reach the server. Please check your internet connection and try again. If you were funding or approving something, check the customer\'s balance first so it is not done twice.');
+    if (st === 402) return mk('Service limit reached', 'The database service has reached its usage limit for now. Please try again later or upgrade the plan.');
+    if (code === 'DUPLICATE_REFERENCE' || (st === 409 && /already (been )?used|duplicate/.test(low)))
+      return mk('This reference was already used', `The bank reference${ref} has already been used${when}. To protect the business from funding the same transfer twice, nothing was added to the wallet. Please check the bank statement and enter the correct reference that has not been used before.`);
+    if (code === 'ALREADY_APPROVED') return mk('Already approved', 'This deposit was already approved and the wallet has been credited. Nothing more is needed.');
+    if (code === 'IN_FLIGHT') return mk('Approval in progress', 'This deposit is being processed right now, maybe by another admin. Please wait a few seconds, refresh the list, and check its status before trying again.');
+    if (st === 409) return mk('Already handled', 'This request has already been approved or rejected, so nothing was changed. Please refresh the list to see its latest status.');
+    if (code === 'MISSING_REFERENCE' || /reference.*(required|needed)/.test(low)) return mk('Reference needed', 'Please enter the bank reference for this transfer before continuing. Each reference can be used only once.');
+    if (code === 'REFERENCE_TOO_SHORT' || /too short/.test(low)) return mk('Reference too short', 'The reference must be at least 4 characters. Please copy it exactly as it appears on the bank statement.');
+    if (code === 'INVALID_AMOUNT') return mk('Check the amount', 'Please enter an amount greater than zero.');
+    if (code === 'MISSING_USER_REF') return mk('Select a customer', 'Please choose the customer first, then try again.');
+    if (code === 'USER_NOT_FOUND') return mk('Customer not found', 'We could not find that customer. Please search again by phone, email or ID.');
+    if (code === 'INSUFFICIENT_BALANCE') return mk('Not enough balance', 'This customer\'s wallet does not have enough money for this deduction. Please reduce the amount.');
+    if (code === 'REFUND_FAILED') return mk('Not rejected — refund failed', 'The request was left unchanged because the refund to the customer could not be completed. No money was lost. Please try again in a moment.');
+    if (/reason/.test(low) && (st === 422 || st === 400)) return mk('Reason needed', 'Please write a short reason (at least 5 characters) so the customer and your records know why.');
+    if (st === 403 || code === 'FORBIDDEN' || code === 'OWNER_ONLY') return mk('Not allowed', 'Your admin account does not have permission to do this.');
+    if (st === 404) return mk('Not found', 'We could not find this item. It may have been removed. Please refresh the list and try again.');
+    if (st === 422 || st === 400) return mk('Please check the details', raw || 'Some information is missing or not valid. Please review the form and try again.');
+    if (st >= 500) return mk('Something went wrong on our side', 'The server could not finish this request. It may or may not have gone through, so please check the customer\'s balance and history before trying again. If it keeps happening, contact support.');
+    return mk('Request not completed', raw || 'Something unexpected happened. Please try again.');
+  }
+  window.friendlyError = friendly;
+  function errToast(e) { toast((e && e.title ? e.title + '. ' : '') + ((e && e.message) || 'Something went wrong. Please try again.'), 'error'); }
+
   async function api(endpoint, options = {}) {
     let res;
     try {
@@ -2014,14 +2048,16 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
         ...options,
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', ...options.headers },
       });
-    } catch (netErr) { setApiStatus(false, 'Network error — check connection or backend.'); const e = new Error('Network error'); e.status = 0; throw e; }
-    if (res.status === 402) { setApiStatus(false, 'API quota exceeded (Supabase egress). Upgrade plan or wait for the next billing cycle.'); const e = new Error('Quota exceeded (402)'); e.status = 402; throw e; }
+    } catch (netErr) { setApiStatus(false, 'Network error — check connection or backend.'); const e = new Error('Network error'); e.status = 0; e.raw = 'Network error'; const f = friendly(e); e.title = f.title; e.message = f.text; throw e; }
+    if (res.status === 402) { setApiStatus(false, 'API quota exceeded (Supabase egress). Upgrade plan or wait for the next billing cycle.'); const e = new Error('Quota exceeded (402)'); e.status = 402; e.raw = 'quota'; const f = friendly(e); e.title = f.title; e.message = f.text; throw e; }
     if (res.status === 401) { localStorage.removeItem('token'); sessionStorage.removeItem('token'); window.location.href = '/login.html'; throw new Error('Session expired'); }
     const j = await res.json().catch(() => ({}));
     if (!res.ok || j.success === false) {
       const e = new Error(j.message || `Request failed (${res.status})`);
-      e.status = res.status; e.code = j.error?.code;
-      if (res.status >= 500) setApiStatus(false, j.message || 'Server error. Try again shortly.');
+      e.status = res.status; e.code = j.code || j.error?.code; e.details = j.error?.details || null; e.raw = j.message || '';
+      let ctxRef = ''; try { const bj = JSON.parse(options.body || '{}'); ctxRef = bj.reference || bj.transaction_reference || ''; } catch (_) {}
+      const f = friendly(e, { ref: ctxRef }); e.title = f.title; e.message = f.text;
+      if (res.status >= 500) setApiStatus(false, 'Server error. Try again shortly.');
       throw e;
     }
     if (state.apiOnline === false) setApiStatus(true);
@@ -2370,7 +2406,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       state.transactions = mergeTx(state.transactions, batch);
       if (!search) { state.txOffset = offset + batch.length; state.txNoMore = batch.length < 30; if (state.filters.transactions.range !== 'all') { state.filters.transactions.range = 'all'; updateFilterCount('transactions'); } }
       buildUnifiedTransactions(); renderTransactions();
-    } catch (e) { toast(e.message, 'error'); }
+    } catch (e) { errToast(e); }
     finally { state.txBusy = false; }
   }
   window.moreTransactions = moreTransactions;
@@ -2439,7 +2475,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       const p = profile, btn = e.currentTarget; btn.disabled = true;
       try { const r = await api(`/admin/users/${encodeURIComponent(p.user.id)}/overview?limit=20&offset=${p.offset}`); if (profile !== p) return;
         p.offset += r.data.transactions.length; state.profileTx = mergeTx(state.profileTx, r.data.transactions); $('#upTx').innerHTML = profileRows(); if (!r.data.hasMore) btn.style.display = 'none';
-      } catch (err) { toast(err.message, 'error'); } finally { btn.disabled = false; }
+      } catch (err) { errToast(err); } finally { btn.disabled = false; }
     };
     $('#upForm').onsubmit = async (e) => {
       e.preventDefault();
@@ -2455,7 +2491,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
         toast('User updated', 'success');
         [state.users, state.userResults].forEach(list => (list || []).filter(x => String(x.id) === String(p.user.id)).forEach(x => Object.assign(x, r.data.user)));
         if (profile === p) { Object.assign(p.user, r.data.user); renderUsers(); renderProfile(); }
-      } catch (err) { toast(err.message, 'error'); } finally { btn.disabled = false; }
+      } catch (err) { errToast(err); } finally { btn.disabled = false; }
     };
   }
 
@@ -2657,21 +2693,21 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
   function resetWAB() { state.withdrawApprovePending = false; const b = $('#approveSubmitBtn'); if (b) { b.disabled = false; b.innerHTML = '<i class="fas fa-check"></i> Approve'; } const c = $('#approveCancelBtn'); if (c) c.disabled = false; }
   function closeApproveModal() { if (state.withdrawApprovePending) return; $('#approveModal').classList.remove('active'); state.currentApprove = null; resetWAB(); }
   window.closeApproveModal = closeApproveModal;
-  async function submitApprove() { if (!state.currentApprove || state.withdrawApprovePending) return; stopAlarm(); const ref = $('#approveRef').value.trim(); const notes = $('#approveNotes').value.trim(); if (!ref) { toast('Please enter a reference', 'error'); return; } state.withdrawApprovePending = true; const b = $('#approveSubmitBtn'); const c = $('#approveCancelBtn'); const o = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…'; if (c) c.disabled = true; try { const wid = state.currentApprove.id || state.currentApprove.reference; await api(`/wallet/admin/withdrawal/${state.currentApprove.id}/approve`, { method: 'POST', body: JSON.stringify({ transaction_reference: ref, provider_reference: ref, approval_notes: notes || null }) }); toast('Withdrawal approved', 'success'); removeAlertForItem('withdrawal', wid); state.withdrawApprovePending = false; $('#approveModal').classList.remove('active'); state.currentApprove = null; resetWAB(); await refreshAll(true); } catch (e) { toast(e.message, 'error'); modalError('approveBody', e); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.withdrawApprovePending = false; } }
+  async function submitApprove() { if (!state.currentApprove || state.withdrawApprovePending) return; stopAlarm(); const ref = $('#approveRef').value.trim(); const notes = $('#approveNotes').value.trim(); if (!ref) { toast('Please enter the reference for this payout first.', 'error'); return; } state.withdrawApprovePending = true; const b = $('#approveSubmitBtn'); const c = $('#approveCancelBtn'); const o = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…'; if (c) c.disabled = true; try { const wid = state.currentApprove.id || state.currentApprove.reference; await api(`/wallet/admin/withdrawal/${state.currentApprove.id}/approve`, { method: 'POST', body: JSON.stringify({ transaction_reference: ref, provider_reference: ref, approval_notes: notes || null }) }); toast('Withdrawal approved', 'success'); removeAlertForItem('withdrawal', wid); state.withdrawApprovePending = false; $('#approveModal').classList.remove('active'); state.currentApprove = null; resetWAB(); await refreshAll(true); } catch (e) { errToast(e); modalError('approveBody', e); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.withdrawApprovePending = false; } }
   window.submitApprove = submitApprove;
   function openRejectModal(id) { const w = (state.withdrawals||[]).find(x => String(x.id) === String(id)); if (!w) return; state.currentReject = w; stopAlarm(); $('#rejectBody').innerHTML = `<div class="row-detail"><span class="lbl">User</span><span class="val">${esc(w.user_name||'—')}</span></div><div class="row-detail"><span class="lbl">Amount</span><span class="val danger">${fmtMoney(getAmount(w))}</span></div>`; $('#rejectReason').value = ''; resetWRB(); $('#rejectModal').classList.add('active'); }
   window.openRejectModal = openRejectModal;
   function resetWRB() { state.withdrawRejectPending = false; const b = $('#rejectSubmitBtn'); if (b) { b.disabled = false; b.innerHTML = '<i class="fas fa-ban"></i> Reject'; } const c = $('#rejectCancelBtn'); if (c) c.disabled = false; }
   function closeRejectModal() { if (state.withdrawRejectPending) return; $('#rejectModal').classList.remove('active'); state.currentReject = null; resetWRB(); }
   window.closeRejectModal = closeRejectModal;
-  async function submitReject() { if (!state.currentReject || state.withdrawRejectPending) return; stopAlarm(); const r = $('#rejectReason').value.trim(); if (r.length < 5) { toast('Please give a reason (min 5 chars)', 'error'); return; } state.withdrawRejectPending = true; const b = $('#rejectSubmitBtn'); const c = $('#rejectCancelBtn'); const o = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…'; if (c) c.disabled = true; try { const wid = state.currentReject.id || state.currentReject.reference; await api(`/wallet/admin/withdrawal/${state.currentReject.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }); toast('Withdrawal rejected', 'error'); removeAlertForItem('withdrawal', wid); state.withdrawRejectPending = false; $('#rejectModal').classList.remove('active'); state.currentReject = null; resetWRB(); await refreshAll(true); } catch (e) { toast(e.message, 'error'); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.withdrawRejectPending = false; } }
+  async function submitReject() { if (!state.currentReject || state.withdrawRejectPending) return; stopAlarm(); const r = $('#rejectReason').value.trim(); if (r.length < 5) { toast('Please write a short reason (at least 5 characters) so the customer and your records know why.', 'error'); return; } state.withdrawRejectPending = true; const b = $('#rejectSubmitBtn'); const c = $('#rejectCancelBtn'); const o = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…'; if (c) c.disabled = true; try { const wid = state.currentReject.id || state.currentReject.reference; await api(`/wallet/admin/withdrawal/${state.currentReject.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }); toast('Withdrawal rejected', 'error'); removeAlertForItem('withdrawal', wid); state.withdrawRejectPending = false; $('#rejectModal').classList.remove('active'); state.currentReject = null; resetWRB(); await refreshAll(true); } catch (e) { errToast(e); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.withdrawRejectPending = false; } }
   window.submitReject = submitReject;
   function openApproveDepositModal(id) { const d = (state.deposits||[]).find(x => String(x.id) === String(id)); if (!d) return; state.currentApproveDeposit = d; stopAlarm(); $('#approveDepositBody').innerHTML = `<div class="row-detail"><span class="lbl">User</span><span class="val">${esc(d.user_name||d.name||'—')}</span></div><div class="row-detail"><span class="lbl">Amount</span><span class="val success">+${fmtMoney(getAmount(d))}</span></div>`; $('#approveDepositRef').value = ''; $('#approveDepositNotes').value = ''; resetDAB(); $('#approveDepositModal').classList.add('active'); }
   window.openApproveDepositModal = openApproveDepositModal;
   function resetDAB() { state.depositApprovePending = false; const b = $('#approveDepositBtn'); if (b) { b.disabled = false; b.innerHTML = '<i class="fas fa-check"></i> Credit Wallet'; } const c = $('#approveDepositCancelBtn'); if (c) c.disabled = false; }
   function closeApproveDepositModal() { if (state.depositApprovePending) return; $('#approveDepositModal').classList.remove('active'); state.currentApproveDeposit = null; resetDAB(); }
   window.closeApproveDepositModal = closeApproveDepositModal;
-  async function submitApproveDeposit() { if (!state.currentApproveDeposit || state.depositApprovePending) return; stopAlarm(); const ref = $('#approveDepositRef').value.trim(); const notes = $('#approveDepositNotes').value.trim(); if (ref.length < 4) { toast('Enter bank reference', 'error'); return; } state.depositApprovePending = true; const b = $('#approveDepositBtn'); const c = $('#approveDepositCancelBtn'); const o = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Crediting…'; if (c) c.disabled = true; try { const did = state.currentApproveDeposit.id || state.currentApproveDeposit.reference; const r = await api(`/wallet/admin/deposit/${state.currentApproveDeposit.id}/approve`, { method: 'POST', body: JSON.stringify({ transaction_reference: ref, approval_notes: notes || null }) }); const cr = r?.data?.deposit?.amount || getAmount(state.currentApproveDeposit); toast(`Wallet credited — ${fmtMoney(cr)}`, 'success'); removeAlertForItem('deposit', did); state.depositApprovePending = false; $('#approveDepositModal').classList.remove('active'); state.currentApproveDeposit = null; resetDAB(); await refreshAll(true); } catch (e) { toast(e.message, 'error'); modalError('approveDepositBody', e); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.depositApprovePending = false; } }
+  async function submitApproveDeposit() { if (!state.currentApproveDeposit || state.depositApprovePending) return; stopAlarm(); const ref = $('#approveDepositRef').value.trim(); const notes = $('#approveDepositNotes').value.trim(); if (ref.length < 4) { toast('Please enter the bank reference (at least 4 characters) before approving. Each reference can be used only once.', 'error'); return; } state.depositApprovePending = true; const b = $('#approveDepositBtn'); const c = $('#approveDepositCancelBtn'); const o = b.innerHTML; b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Crediting…'; if (c) c.disabled = true; try { const did = state.currentApproveDeposit.id || state.currentApproveDeposit.reference; const r = await api(`/wallet/admin/deposit/${state.currentApproveDeposit.id}/approve`, { method: 'POST', body: JSON.stringify({ transaction_reference: ref, approval_notes: notes || null }) }); const cr = r?.data?.deposit?.amount || getAmount(state.currentApproveDeposit); toast(`Wallet credited — ${fmtMoney(cr)}`, 'success'); removeAlertForItem('deposit', did); state.depositApprovePending = false; $('#approveDepositModal').classList.remove('active'); state.currentApproveDeposit = null; resetDAB(); await refreshAll(true); } catch (e) { errToast(e); modalError('approveDepositBody', e); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.depositApprovePending = false; } }
   window.submitApproveDeposit = submitApproveDeposit;
   function openRejectDepositModal(id) {
     const d = (state.deposits||[]).find(x => String(x.id) === String(id)); if (!d) return;
@@ -2691,14 +2727,14 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     if (!state.currentRejectDeposit || state.depositRejectPending) return;
     stopAlarm();
     const sel = $('#rejectDepositReason'); const reason = (sel?.value || '').trim();
-    if (!reason) { toast('Please select a rejection reason', 'error'); return; }
+    if (!reason) { toast('Please choose or write the reason for rejecting this request.', 'error'); return; }
     let finalReason = reason;
     if (reason === 'Other') { const notes = ($('#rejectDepositNotes')?.value || '').trim(); if (notes.length < 3) { toast('Please add a short note for "Other"', 'error'); return; } finalReason = 'Other: ' + notes; }
     state.depositRejectPending = true;
     const b = $('#rejectDepositBtn'); const c = $('#rejectDepositCancelBtn'); const o = b.innerHTML;
     b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Rejecting…'; if (c) c.disabled = true;
     try { const did = state.currentRejectDeposit.id || state.currentRejectDeposit.reference; await api(`/wallet/admin/deposit/${state.currentRejectDeposit.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: finalReason }) }); toast('Deposit rejected', 'error'); removeAlertForItem('deposit', did); state.depositRejectPending = false; $('#rejectDepositModal').classList.remove('active'); state.currentRejectDeposit = null; resetDRB(); await refreshAll(true); }
-    catch (e) { toast(e.message, 'error'); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.depositRejectPending = false; }
+    catch (e) { errToast(e); b.disabled = false; b.innerHTML = o; if (c) c.disabled = false; state.depositRejectPending = false; }
   }
   window.submitRejectDeposit = submitRejectDeposit;
 
@@ -2809,7 +2845,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     let n = body.querySelector('.notice');
     if (!n) { n = document.createElement('div'); body.appendChild(n); }
     n.className = 'notice error show'; n.style.marginTop = '10px';
-    n.textContent = `${e.message}${e.status ? ' (HTTP ' + e.status + ')' : ''}`;
+    n.innerHTML = (e.title ? `<strong style="display:block;margin-bottom:2px">${esc(e.title)}</strong>` : '') + `<span>${esc(e.message || 'Something went wrong. Please try again.')}</span>`;
   }
   function fundNotice(type, text) { const n = $('#fundMsg'); if (!n) return; n.className = text ? `notice ${type} show` : 'notice'; n.textContent = text || ''; }
   function updateFundPreview() {
@@ -2830,13 +2866,13 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     fundNotice();
     const u = state.fundUser;
     const fail = (msg, el) => { fundNotice('error', msg); el?.focus(); };
-    if (!u) return fail('Select a user first.');
+    if (!u) return fail('Please select a customer first.');
     const amountInput = $('#fundAmount'), reasonInput = $('#fundReason'), refInput = $('#fundRef');
     const am = Number(amountInput.value), reason = reasonInput.value.trim(), reference = refInput.value.trim();
     const source = $('#fundSource')?.value || (fund ? 'support' : 'correction');
-    if (!am || am <= 0) return fail('Enter a valid amount.', amountInput);
-    if (reference.length < 4) return fail('Enter a reference of at least 4 characters, for example the bank transfer reference. Each reference works once.', refInput);
-    if (!reason) return fail('Enter a reason.', reasonInput);
+    if (!am || am <= 0) return fail('Please enter an amount greater than zero.', amountInput);
+    if (reference.length < 4) return fail('Please enter the bank reference (at least 4 characters), exactly as it appears on the bank statement. Each reference can be used only once.', refInput);
+    if (!reason) return fail('Please write a short reason so there is a clear record of why this was done.', reasonInput);
     const userId = u.id || u._id, name = u.name || u.email || `#${userId}`;
     const btn = $(fund ? '#fundSubmitBtn' : '#debitSubmitBtn'), orig = btn.innerHTML;
     const buttons = [$('#fundSubmitBtn'), $('#debitSubmitBtn')];
@@ -2855,10 +2891,8 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       if (state.fundUser === u) { renderFundSelected(u); amountInput.value = ''; reasonInput.value = ''; refInput.value = ''; updateFundPreview(); fundNotice('success', msg); }
       setTimeout(() => refreshAll(true), 500);
     } catch (e) {
-      const status = e.status ? ` (HTTP ${e.status}${e.code ? ', ' + e.code : ''})` : '';
-      const advice = e.status === 0 || e.status >= 500 ? " Check this customer's balance and history before you try again." : e.status === 409 ? ' Use a different reference.' : '';
-      fundNotice('error', `${fund ? 'Funding' : 'Deduction'} failed: ${e.message}${status}.${advice}`);
-      toast(e.message || 'Request failed', 'error');
+      fundNotice('error', `${e.title ? e.title + '. ' : ''}${e.message || (fund ? 'Funding' : 'Deduction') + ' could not be completed. Please try again.'}`);
+      toast(e.title || 'Request not completed', 'error');
     } finally { state.moneyBusy = false; buttons.forEach(x => x.disabled = false); btn.innerHTML = orig; }
   }
   function submitManualFund() { return submitAdjustment('fund'); }
@@ -2873,12 +2907,12 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
   window.onArchiveSearchInput = onArchiveSearchInput;
   function clearArchSearch() { const i = document.getElementById('archSearch'); if (i) { i.value=''; i.focus(); } const c = document.getElementById('archSearchClear'); if (c) c.classList.remove('visible'); onArchiveSearchInput(); }
   window.clearArchSearch = clearArchSearch;
-  async function triggerArchiveRun() { if (!confirm('Run the archive now?')) return; try { const r = await api('/admin/transactions/archive', { method: 'POST' }); const d = r.data || {}; toast(`✅ Archived ${d.archived || 0} rows`, 'success'); loadArchived(1); } catch (e) { toast(e.message, 'error'); } }
+  async function triggerArchiveRun() { if (!confirm('Run the archive now?')) return; try { const r = await api('/admin/transactions/archive', { method: 'POST' }); const d = r.data || {}; toast(`✅ Archived ${d.archived || 0} rows`, 'success'); loadArchived(1); } catch (e) { errToast(e); } }
   window.triggerArchiveRun = triggerArchiveRun;
 
   async function loadMismatches() { const c = $('#mismatchesList'); c.innerHTML = '<div class="loading"><div class="ring"></div><p>Loading…</p></div>'; try { const r = await api('/admin/mismatches?resolved=false&limit=100'); const items = r.data?.mismatches || []; const cnt = document.getElementById('mismatchesCount'); if (cnt) cnt.textContent = `${items.length} open`; const b = document.getElementById('sidebarMismatchCount'); if (b) b.textContent = items.length; const db = document.getElementById('drawerMismatchCount'); if (db) db.textContent = items.length; if (!items.length) { c.innerHTML = `<div class="empty-state"><div class="icon"><i class="fas fa-circle-check"></i></div><div class="title">No open mismatches</div><div class="desc">Your audit is clean 🎉</div></div>`; return; } c.innerHTML = items.map(m => { const sev = m.severity === 'CRITICAL' ? 'failed' : 'pending'; return `<div class="row-item static"><div class="row-avatar txn-other"><i class="fas fa-triangle-exclamation" style="font-size:12px;color:#fff"></i></div><div class="row-main"><div class="row-title">${esc(m.reference)}</div><div class="row-sub"><span class="ref">User #${m.user_id}</span><span class="dot"></span><span class="status ${sev}">${esc(m.severity)}</span></div></div><div class="row-right"><div class="row-amount">${fmtMoney(m.amount)}</div><div class="row-actions"><button class="approve" onclick="resolveMismatch(${m.id})"><i class="fas fa-check"></i></button></div></div></div>`; }).join(''); } catch (e) { c.innerHTML = `<div class="empty-state"><div class="icon"><i class="fas fa-circle-exclamation"></i></div><div class="title">Could not load</div><div class="desc">${esc(e.message)}</div></div>`; } }
   window.loadMismatches = loadMismatches;
-  async function resolveMismatch(id) { const note = prompt('Note (optional):') || 'Reviewed by admin'; try { await api(`/admin/mismatches/${id}/resolve`, { method: 'POST', body: JSON.stringify({ note }) }); toast('Mismatch resolved', 'success'); loadMismatches(); } catch (e) { toast(e.message, 'error'); } }
+  async function resolveMismatch(id) { const note = prompt('Note (optional):') || 'Reviewed by admin'; try { await api(`/admin/mismatches/${id}/resolve`, { method: 'POST', body: JSON.stringify({ note }) }); toast('Mismatch resolved', 'success'); loadMismatches(); } catch (e) { errToast(e); } }
   window.resolveMismatch = resolveMismatch;
 
   async function loadDrift() { const c = $('#driftList'); c.innerHTML = '<div class="loading"><div class="ring"></div><p>Loading…</p></div>'; try { const r = await api('/admin/wallet/drift'); const items = r.data?.drift || []; const total = r.data?.total_wallets ?? null; const td = items.reduce((a,d) => a+Math.abs(Number(d.drift)||0),0); const s = (id,v) => { const e = document.getElementById(id); if (e) e.textContent = v; }; s('driftTotal', total != null ? Number(total).toLocaleString() : '—'); s('driftInSync', total != null ? Math.max(0, Number(total)-items.length).toLocaleString() : '—'); s('driftOutOfSync', items.length.toLocaleString()); s('driftTotalAmount', fmtMoney(td, true)); s('driftCount', items.length ? `${items.length} wallet${items.length===1?'':'s'} out of sync` : 'All wallets balanced'); if (!items.length) { c.innerHTML = `<div class="empty-state"><div class="icon"><i class="fas fa-circle-check"></i></div><div class="title">Every wallet is in sync</div><div class="desc">Stored balances match the ledger.</div></div>`; return; } c.innerHTML = items.slice().sort((a,b) => Math.abs(Number(b.drift)||0)-Math.abs(Number(a.drift)||0)).map(d => { const drift = Number(d.drift)||0; const abs = Math.abs(drift); const sev = abs >= 10000 ? 'critical' : abs >= 1000 ? 'major' : 'minor'; const email = d.user_email || d.user_phone || `User #${d.user_id}`; const ini = String(email).charAt(0).toUpperCase(); return `<div class="drift-row"><div class="drift-user"><div class="drift-user-avatar">${esc(ini)}</div><div><div class="drift-user-name">${esc(email)}</div><div class="drift-user-id">ID #${esc(String(d.user_id))}</div></div></div><div class="drift-cell">${fmtMoney(d.wallet_balance)}<span class="drift-sub">Wallet</span></div><div class="drift-cell">${fmtMoney(d.expected_balance)}<span class="drift-sub">Expected</span></div><div class="drift-cell">${fmtMoney(d.ledger_balance)}<span class="drift-sub">Ledger</span></div><div class="drift-delta ${drift>=0?'positive':'negative'}">${drift>=0?'+':'−'}${fmtMoney(abs)}</div><span class="drift-sev ${sev}">${sev}</span></div>`; }).join(''); } catch (e) { c.innerHTML = `<div class="empty-state"><div class="icon"><i class="fas fa-circle-exclamation"></i></div><div class="title">Could not load</div><div class="desc">${esc(e.message)}</div></div>`; } }
@@ -3015,8 +3049,15 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    const b64 = (b) => { const p = '='.repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
-    const VIEW = {
+    const b64 = (b) => {
+      const clean = String(b || '').replace(/\s+/g, '');
+      const p = '='.repeat((4 - clean.length % 4) % 4);
+      const r = atob((clean + p).replace(/-/g, '+').replace(/_/g, '/'));
+      const arr = Uint8Array.from([...r].map(c => c.charCodeAt(0)));
+      if (arr.length !== 65) throw new Error(`Bad VAPID key: decoded ${arr.length} bytes (need 65). Check VAPID_PUBLIC_KEY on Render for stray whitespace/newlines.`);
+      return arr;
+    };
+        const VIEW = {
       on:          { cls: 'on',   ico: 'fa-bell',          title: 'Alerts are ON',     sub: 'You get notified even when the app is closed.', btn: 'Send test alert', act: 'test',   bi: 'fa-paper-plane' },
       off:         { cls: 'off',  ico: 'fa-bell-slash',    title: 'Alerts are OFF',    sub: 'Turn on to hear about new deposits instantly.', btn: 'Enable alerts',   act: 'enable', bi: 'fa-bell' },
       working:     { cls: 'warn', ico: 'fa-spinner fa-spin', title: 'Setting up…',     sub: 'Please wait a moment.',                         btn: null },
@@ -3048,9 +3089,9 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       if (!kr.ok) throw new Error(kr.status === 404 ? 'Server has no push route yet (404). Deploy the latest backend.' : kr.status === 403 || kr.status === 401 ? 'Server refused this admin login (' + kr.status + ').' : 'Server error (' + kr.status + ').');
       const kj = await kr.json(); const key = kj.publicKey || (kj.data && kj.data.publicKey);
       if (!key) throw new Error('Server has no VAPID key. Add VAPID keys on Render.');
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
-      await send(sub);
+      const cleanKey = String(key).replace(/\s+/g, '');
+      if (cleanKey.length !== 87) throw new Error(`VAPID key length is ${cleanKey.length}, expected 87. Re-copy VAPID_PUBLIC_KEY from Render (trailing newline is the usual cause).`);      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cleanKey) });      await send(sub);
       try { localStorage.setItem('adminPushOn', '1'); } catch (_) {}
       return 'granted';
     }
