@@ -1,5 +1,5 @@
 /* Albarka Data - admin service worker (background push) */
-const SW_VERSION = 'admin-push-v2';
+const SW_VERSION = 'admin-push-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -15,12 +15,18 @@ self.addEventListener('push', (event) => {
     badge: d.badge || '/favicon.ico',
     tag: d.tag || ('albarka-' + Date.now()),
     renotify: true,
+    silent: false,                 // ask the phone to play its notification sound
     requireInteraction: true,
-    vibrate: [300, 120, 300, 120, 500],
+    vibrate: [200, 100, 200, 100, 400],
     data: { url: d.url || '/admin.html', ...(d.data || {}) },
     actions: [{ action: 'open', title: 'Open' }]
   };
-  event.waitUntil(self.registration.showNotification(title, opts));
+  event.waitUntil((async () => {
+    await self.registration.showNotification(title, opts);
+    // if the dashboard is open in the background, let it play the alert tone too
+    const cs = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    cs.forEach(c => { try { c.postMessage({ type: 'push-received', data: opts.data }); } catch (_) {} });
+  })());
 });
 
 // Tap on notification -> focus open dashboard or open it

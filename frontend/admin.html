@@ -2947,14 +2947,14 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
   window.refreshAll = refreshAll;
 
   function buildIphoneChimeWavBlob() {
-    const sr = 22050; const dur = 1.6; const n = Math.floor(sr * dur);
+    const sr = 22050; const dur = 0.75; const n = Math.floor(sr * dur);
     const buffer = new ArrayBuffer(44 + n * 2); const view = new DataView(buffer);
     const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
     writeStr(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); writeStr(8, 'WAVE'); writeStr(12, 'fmt ');
     view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
     view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
     writeStr(36, 'data'); view.setUint32(40, n * 2, true);
-    const notes = [ { f: 659.25, t0: 0.00, dur: 0.55, amp: 0.55 }, { f: 783.99, t0: 0.14, dur: 0.60, amp: 0.55 }, { f: 1046.5, t0: 0.28, dur: 0.85, amp: 0.60 }, { f: 1318.5, t0: 0.28, dur: 0.55, amp: 0.25 }, { f: 329.63, t0: 0.00, dur: 1.10, amp: 0.20 } ];
+    const notes = [ { f: 1174.66, t0: 0.00, dur: 0.30, amp: 0.60 }, { f: 2349.3, t0: 0.00, dur: 0.18, amp: 0.14 }, { f: 1567.98, t0: 0.12, dur: 0.55, amp: 0.65 }, { f: 3135.96, t0: 0.12, dur: 0.30, amp: 0.15 }, { f: 784, t0: 0.12, dur: 0.40, amp: 0.15 } ];
     const out = new Float32Array(n);
     for (const nt of notes) { const s0 = Math.floor(nt.t0 * sr); const sN = Math.min(n, Math.floor((nt.t0 + nt.dur) * sr)); for (let i = s0; i < sN; i++) { const t = (i - s0) / sr; const attack = Math.min(1, t / 0.012); const decay = Math.exp(-3.2 * t / nt.dur); const env = attack * decay; out[i] += Math.sin(2 * Math.PI * nt.f * t) * env * nt.amp; out[i] += Math.sin(2 * Math.PI * nt.f * 2 * t) * env * nt.amp * 0.18; } }
     let mx = 0; for (let i = 0; i < n; i++) { const a = Math.abs(out[i]); if (a > mx) mx = a; }
@@ -2989,7 +2989,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       chimeAudioEl.currentTime = 0;
       const p = chimeAudioEl.play();
       if (p && p.catch) p.catch(() => {});
-      setTimeout(() => { try { chimeAudioEl.currentTime = 0; chimeAudioEl.play().catch(()=>{}); } catch (_) {} }, 1100);
+      setTimeout(() => { try { chimeAudioEl.currentTime = 0; chimeAudioEl.play().catch(()=>{}); } catch (_) {} }, 1000);
       setTimeout(() => { try { chimeAudioEl.currentTime = 0; chimeAudioEl.play().catch(()=>{}); } catch (_) {} }, 2200);
     } catch (e) {}
   }
@@ -3049,15 +3049,8 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    const b64 = (b) => {
-      const clean = String(b || '').replace(/\s+/g, '');
-      const p = '='.repeat((4 - clean.length % 4) % 4);
-      const r = atob((clean + p).replace(/-/g, '+').replace(/_/g, '/'));
-      const arr = Uint8Array.from([...r].map(c => c.charCodeAt(0)));
-      if (arr.length !== 65) throw new Error(`Bad VAPID key: decoded ${arr.length} bytes (need 65). Check VAPID_PUBLIC_KEY on Render for stray whitespace/newlines.`);
-      return arr;
-    };
-        const VIEW = {
+    const b64 = (b) => { const p = '='.repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+    const VIEW = {
       on:          { cls: 'on',   ico: 'fa-bell',          title: 'Alerts are ON',     sub: 'You get notified even when the app is closed.', btn: 'Send test alert', act: 'test',   bi: 'fa-paper-plane' },
       off:         { cls: 'off',  ico: 'fa-bell-slash',    title: 'Alerts are OFF',    sub: 'Turn on to hear about new deposits instantly.', btn: 'Enable alerts',   act: 'enable', bi: 'fa-bell' },
       working:     { cls: 'warn', ico: 'fa-spinner fa-spin', title: 'Setting up…',     sub: 'Please wait a moment.',                         btn: null },
@@ -3089,9 +3082,9 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       if (!kr.ok) throw new Error(kr.status === 404 ? 'Server has no push route yet (404). Deploy the latest backend.' : kr.status === 403 || kr.status === 401 ? 'Server refused this admin login (' + kr.status + ').' : 'Server error (' + kr.status + ').');
       const kj = await kr.json(); const key = kj.publicKey || (kj.data && kj.data.publicKey);
       if (!key) throw new Error('Server has no VAPID key. Add VAPID keys on Render.');
-      const cleanKey = String(key).replace(/\s+/g, '');
-      if (cleanKey.length !== 87) throw new Error(`VAPID key length is ${cleanKey.length}, expected 87. Re-copy VAPID_PUBLIC_KEY from Render (trailing newline is the usual cause).`);      let sub = await reg.pushManager.getSubscription();
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cleanKey) });      await send(sub);
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+      await send(sub);
       try { localStorage.setItem('adminPushOn', '1'); } catch (_) {}
       return 'granted';
     }
@@ -3125,6 +3118,12 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     return { enable, test, boot, paint };
   })();
   window.enableBgAlerts = PushBG.enable;
+  // A push arrived while the page is open but in the background -> play the alert tone
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (ev) => {
+    const m = ev.data || {};
+    if (m.type === 'push-received' && document.hidden) { try { playIphoneAlert(true); } catch (_) {} }
+    if (m.type === 'resubscribe') { PushBG.boot().catch(() => {}); }
+  });
   PushBG.paint('off');
   setTimeout(() => { PushBG.boot().catch(()=>{}); }, 1200);
   /* ===== end background alerts ===== */
