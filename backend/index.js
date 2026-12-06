@@ -20,7 +20,8 @@ import pricingRoutes     from './routes/pricing.routes.js';
 import electricityRoutes from './routes/electricity.routes.js';
 import adminPushRoutes   from './routes/adminPush.routes.js';            // PUSH
 import { ensurePushTable } from './services/adminPush.service.js';        // PUSH
-import { authenticate, requireAdmin } from './middleware/auth.middleware.js'; // PUSH
+import { authenticate }  from './middleware/auth.middleware.js';   // PUSH
+import { requireAdmin } from './middleware/admin.middleware.js';  // PUSH (same admin check admin.routes.js uses)
 
 import { startCatalogSyncJob }     from './jobs/catalogSync.job.js';
 import { startAirtimeStatusJob }   from './jobs/airtime-status.job.js';
