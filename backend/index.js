@@ -20,7 +20,7 @@ import pricingRoutes     from './routes/pricing.routes.js';
 import electricityRoutes from './routes/electricity.routes.js';
 import adminPushRoutes   from './routes/adminPush.routes.js';            // PUSH
 import { ensurePushTable } from './services/adminPush.service.js';        // PUSH
-import { requireAuth, requireAdmin } from './middleware/auth.middleware.js'; // PUSH: use YOUR real names (same as admin.routes.js)
+import { authenticate, requireAdmin } from './middleware/auth.middleware.js'; // PUSH
 
 import { startCatalogSyncJob }     from './jobs/catalogSync.job.js';
 import { startAirtimeStatusJob }   from './jobs/airtime-status.job.js';
@@ -130,7 +130,7 @@ app.use('/api/v1/data',         dataRoutes);
 app.use('/api/v1/airtime',      airtimeRoutes);
 app.use('/api/v1/wallet/admin', walletAdminRoutes);
 app.use('/api/v1/wallet',       walletRoutes);
-app.use('/api/v1/admin',        adminPushRoutes(requireAuth, requireAdmin)); // PUSH (must be above adminRoutes)
+app.use('/api/v1/admin',        adminPushRoutes(authenticate, requireAdmin)); // PUSH (must be above adminRoutes)
 app.use('/api/v1/admin',        adminRoutes);
 app.use('/api/v1/webhooks',     webhookRoutes);
 app.use('/api/v1/admin/pricing', pricingRoutes);
