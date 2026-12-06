@@ -3,6 +3,49 @@ import * as wallet from './wallet.service.js';
 
 const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
+/* ── Unique bank reference guard (stops the same bank transfer being funded twice) ─────────
+   Atomic: the DB PRIMARY KEY rejects a second claim, even if two admins click at once.     */
+let _refTable = null;
+function ensureBankRefTable() {
+  if (!_refTable) {
+    _refTable = query(`CREATE TABLE IF NOT EXISTS funding_bank_refs (
+        bank_ref   TEXT PRIMARY KEY,
+        user_id    BIGINT,
+        reference  TEXT,
+        source     TEXT,
+        admin_id   TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )`).catch((e) => { _refTable = null; throw e; });
+  }
+  return _refTable;
+}
+export const normalizeBankRef = (v) => String(v ?? '').trim().replace(/\s+/g, '').toUpperCase();
+
+export class DuplicateBankRefError extends Error {
+  constructor(ref) {
+    super(`This bank reference (${ref}) has already been used to fund a wallet. Duplicate funding blocked.`);
+    this.name = 'DuplicateBankRefError'; this.status = 409; this.statusCode = 409; this.code = 'DUPLICATE_REFERENCE';
+  }
+}
+
+/* Claim a bank ref. Throws DuplicateBankRefError if it was already used. Returns normalized ref. */
+export async function claimBankRef({ bankRef, userId, reference = null, source = null, adminId = null }) {
+  const ref = normalizeBankRef(bankRef);
+  if (ref.length < 4) { const e = new Error('Bank reference must be at least 4 characters'); e.status = 400; e.statusCode = 400; throw e; }
+  await ensureBankRefTable();
+  const { rowCount } = await query(
+    `INSERT INTO funding_bank_refs (bank_ref, user_id, reference, source, admin_id)
+     VALUES ($1,$2,$3,$4,$5) ON CONFLICT (bank_ref) DO NOTHING`,
+    [ref, userId, reference, source, adminId ? String(adminId) : null]);
+  if (!rowCount) throw new DuplicateBankRefError(ref);
+  return ref;
+}
+
+/* Give the ref back if the funding then failed, so the admin can retry with the same ref. */
+export async function releaseBankRef(bankRef) {
+  try { await query('DELETE FROM funding_bank_refs WHERE bank_ref=$1', [normalizeBankRef(bankRef)]); } catch (_) {}
+}
+
 export async function findUser({ userId, email, phone }) {
   if (!userId && !email && !phone) return null;
 
@@ -81,7 +124,7 @@ export async function getUserFullDetails({ userId, email, phone }) {
 
 export async function manualFund({
   adminId, adminEmail, userId, amount, reason,
-  source = 'support', metadata = {},
+  source = 'support', metadata = {}, bankRef = null,
 }) {
   if (!adminId)               throw new Error('Admin ID is required');
   if (!userId)                throw new Error('User ID is required');
@@ -101,14 +144,26 @@ export async function manualFund({
 
   const reference = wallet.generateUniqueReference('MANUAL-FUND');
 
-  const result = await wallet.creditWallet({
-    userId,
-    amount:      numAmount,
-    reference,
-    type:        'MANUAL_CREDIT',
-    description: `Manual funding — ${cleanReason}`,
-    transactionId: null,
-  });
+  // Bank reference is REQUIRED and must be unique (blocks funding the same bank transfer twice)
+  const rawBankRef = bankRef || metadata.bank_ref || metadata.bank_reference || metadata.reference || null;
+  if (!rawBankRef) { const e = new Error('Bank reference is required'); e.status = 400; e.statusCode = 400; throw e; }
+  const claimedRef = await claimBankRef({ bankRef: rawBankRef, userId, reference, source, adminId });
+  metadata = { ...metadata, bank_ref: claimedRef };
+
+  let result;
+  try {
+    result = await wallet.creditWallet({
+      userId,
+      amount:      numAmount,
+      reference,
+      type:        'MANUAL_CREDIT',
+      description: `Manual funding — ${cleanReason}`,
+      transactionId: null,
+    });
+  } catch (err) {
+    await releaseBankRef(claimedRef);   // funding failed -> let admin retry with same ref
+    throw err;
+  }
 
   const walletBefore = money(result.before);
   const walletAfter  = money(result.after);
@@ -480,6 +535,9 @@ export async function listWalletDrift() {
 }
 
 export default {
+  claimBankRef,
+  releaseBankRef,
+  normalizeBankRef,
   findUser,
   getUserFullDetails,
   manualFund,
