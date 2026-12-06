@@ -1,6 +1,6 @@
 /* frontend/css/layout.css */
 /* ============================================================
-   SHATOVA SHARED LAYOUT
+   Albarka Data SHARED LAYOUT
    Header: slim premium bar (menu · chat · brand · history · settings)
    Page-heads: sticky, slim, centered
    Bottom nav: fixed
@@ -575,7 +575,7 @@ body.dark .top-loader::before {
 }
 
 /* ============================================================
-   SHATOVA — PREMIUM BLUE FINISH
+   Albarka Data — PREMIUM BLUE FINISH
    Shared shell polish: calm blue surfaces, crisp borders,
    restrained depth, and accessible focus states.
    ============================================================ */

@@ -18,6 +18,9 @@ import walletAdminRoutes from './routes/walletAdmin.routes.js';
 import webhookRoutes     from './routes/webhook.routes.js';
 import pricingRoutes     from './routes/pricing.routes.js';
 import electricityRoutes from './routes/electricity.routes.js';
+import adminPushRoutes   from './routes/adminPush.routes.js';            // PUSH
+import { ensurePushTable } from './services/adminPush.service.js';        // PUSH
+import { requireAuth, requireAdmin } from './middleware/auth.middleware.js'; // PUSH: use YOUR real names (same as admin.routes.js)
 
 import { startCatalogSyncJob }     from './jobs/catalogSync.job.js';
 import { startAirtimeStatusJob }   from './jobs/airtime-status.job.js';
@@ -92,6 +95,18 @@ app.get('/manifest.webmanifest', (req, res) => {
   res.sendFile(path.join(FRONTEND, 'manifest.webmanifest'));
 });
 
+app.get('/sw-admin.js', (req, res) => {                          // PUSH
+  res.setHeader('Content-Type', 'application/javascript');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(FRONTEND, 'sw-admin.js'));
+});
+
+app.get('/manifest-admin.webmanifest', (req, res) => {          // PUSH
+  res.setHeader('Content-Type', 'application/manifest+json');
+  res.sendFile(path.join(FRONTEND, 'manifest-admin.webmanifest'));
+});
+
 app.get('/service-worker.js', (req, res) => {
   res.setHeader('Content-Type', 'application/javascript');
   res.setHeader('Service-Worker-Allowed', '/');
@@ -115,6 +130,7 @@ app.use('/api/v1/data',         dataRoutes);
 app.use('/api/v1/airtime',      airtimeRoutes);
 app.use('/api/v1/wallet/admin', walletAdminRoutes);
 app.use('/api/v1/wallet',       walletRoutes);
+app.use('/api/v1/admin',        adminPushRoutes(requireAuth, requireAdmin)); // PUSH (must be above adminRoutes)
 app.use('/api/v1/admin',        adminRoutes);
 app.use('/api/v1/webhooks',     webhookRoutes);
 app.use('/api/v1/admin/pricing', pricingRoutes);
@@ -178,6 +194,7 @@ async function start() {
     console.log('[start] ▶ testing DB connection…');
     await testConnection();
     console.log('[start] ✅ DB connected');
+    await ensurePushTable();                                   // PUSH
 
     console.log('[start] ▶ logging env summary…');
     logEnvSummary();

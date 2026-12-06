@@ -1,6 +1,6 @@
 /* frontend/css/airtime-to-cash.css */
 /* ============================================================
-   SHATOVA — AIRTIME TO CASH (v2 — pro UI)
+   Albarka Data — AIRTIME TO CASH (v2 — pro UI)
    Refined spacing · soft shadows · mature borders & hovers
    ============================================================ */
 
@@ -925,10 +925,6 @@ body.dark .atc-info li b { color: #f4f7f5; }
   line-height: 1.45;
 }
 [data-theme="dark"] .atc-footer,
-
-
-
-
 
 .theme-dark .atc-footer,
 body.dark .atc-footer { color: #6b7280; }

@@ -1106,6 +1106,10 @@ body{font-size:12.5px}
 .stat-card .stat-sub{margin-top:3px !important}
 .stat-card .stat-icon{width:26px !important;height:26px !important}
 </style>
+<link rel="manifest" href="/manifest-admin.webmanifest">
+<meta name="theme-color" content="#0b5fff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>#pushChip{bottom:62px}@media(max-width:768px){#pushChip{bottom:140px}}.admin-sound-chip.warn{color:#b45309;background:#fffbeb;border-color:#fde68a}</style>
 </head>
 <body>
 
@@ -1596,6 +1600,7 @@ body{font-size:12.5px}
 <div id="pageLoader"></div>
 <div class="alarm-banner" id="alarmBanner"><div class="alarm-icon"><i class="fas fa-bell"></i></div><h2 id="alarmBannerTitle">🚨 New Approval Alert</h2><p id="alarmBannerText">A new request is waiting for your approval.</p><div class="alarm-actions"><button class="alarm-view" onclick="handleAlarmView()"><i class="fas fa-eye"></i> Review Now</button><button class="alarm-mute" onclick="handleAlarmMute()"><i class="fas fa-volume-xmark"></i> Mute Alarm</button></div></div>
 <div class="admin-alert-panel" id="adminAlertPanel" aria-hidden="true"><div class="admin-alert-head"><h3><i class="fas fa-bell"></i> Admin Alerts <span class="admin-live-dot"></span></h3><div style="display:flex;gap:5px"><button onclick="enableAdminSound()"><i class="fas fa-volume-high"></i></button><button onclick="clearAdminAlerts()"><i class="fas fa-broom"></i></button><button onclick="toggleAdminAlerts()"><i class="fas fa-times"></i></button></div></div><div class="admin-alert-list" id="adminAlertList"><div class="admin-alert-empty"><div class="ae-icon"><i class="fas fa-check"></i></div><strong>No pending approval alerts</strong><span>New deposits and withdrawals will appear here automatically.</span></div></div></div>
+<button class="admin-sound-chip" id="pushChip" onclick="enableBgAlerts()"><i class="fas fa-bell"></i> Turn on background alerts</button>
 <button class="admin-sound-chip" id="adminSoundChip" onclick="enableAdminSound()"><i class="fas fa-volume-high"></i> Tap to enable iPhone alert sound</button>
 <div class="toast-container" id="toastContainer"></div>
 <audio id="iphoneChime" preload="auto" playsinline></audio>
@@ -2837,6 +2842,60 @@ body{font-size:12.5px}
     Notify.incrementUnread();
     Notify.notify(isDeposit ? '💰 New Deposit Request' : '💸 New Withdrawal Request', `${name} · ${amt} is waiting for approval.`, { type, id: item.id || item.reference || '', url: '/admin.html' });
   };
+
+  /* ===== Background (Web Push) alerts: work even when dashboard is closed ===== */
+  const PushBG = (() => {
+    const chip = () => document.getElementById('pushChip');
+    const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const b64 = (b) => { const p = '='.repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+    async function send(sub) {
+      const r = await fetch(`${API_BASE}/admin/push/subscribe`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), ua: navigator.userAgent.slice(0, 160) }) });
+      if (!r.ok) throw new Error('subscribe ' + r.status);
+    }
+    async function subscribe(askPermission) {
+      if (!supported()) return 'unsupported';
+      if (Notification.permission === 'default' && askPermission) { try { await Notification.requestPermission(); } catch (_) {} }
+      if (Notification.permission !== 'granted') return Notification.permission;
+      const reg = await navigator.serviceWorker.register('/sw-admin.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+      const kr = await fetch(`${API_BASE}/admin/push/key`, { headers: { 'Authorization': `Bearer ${token}` } });
+      const kj = await kr.json(); const key = kj.publicKey || (kj.data && kj.data.publicKey);
+      if (!key) throw new Error('no vapid key');
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+      await send(sub);
+      try { localStorage.setItem('adminPushOn', '1'); } catch (_) {}
+      return 'ok';
+    }
+    async function enable() {
+      const c = chip();
+      if (!supported()) {
+        toast(isIOS && !standalone() ? 'On iPhone: tap Share → Add to Home Screen, then open Albarka Admin from the icon and tap this again.' : 'This browser does not support background alerts.', 'error');
+        return;
+      }
+      if (isIOS && !standalone()) { toast('iPhone: tap Share → Add to Home Screen, then open from the icon and tap again.', 'error'); return; }
+      try {
+        const r = await subscribe(true);
+        if (r === 'ok') { toast('🔔 Background alerts ON — you will be notified even when the app is closed', 'success'); if (c) c.classList.remove('show'); }
+        else if (r === 'denied') toast('Notifications are blocked. Allow them in browser/site settings, then tap again.', 'error');
+        else toast('Permission not granted', 'error');
+      } catch (e) { toast('Could not turn on background alerts', 'error'); }
+    }
+    async function boot() {
+      const c = chip(); if (!c) return;
+      if (!supported()) return;
+      if (Notification.permission === 'granted') {
+        try { const r = await subscribe(false); if (r === 'ok') return; } catch (_) {}   // silently refresh subscription each visit
+      }
+      c.classList.add('show');
+    }
+    return { enable, boot };
+  })();
+  window.enableBgAlerts = PushBG.enable;
+  setTimeout(() => { PushBG.boot().catch(()=>{}); }, 2500);
+  /* ===== end background alerts ===== */
   Notify.init().catch(()=>{});
 
   function showAlarmBanner(t, x) { const b = document.getElementById('alarmBanner'); if (!b) return; const t1 = document.getElementById('alarmBannerTitle'); const t2 = document.getElementById('alarmBannerText'); if (t1) t1.textContent = t; if (t2) t2.textContent = x; b.classList.add('show'); }

@@ -5,7 +5,7 @@
 //   → user sends → admin pays to user's bank
 // ============================================================
 
-const ADMIN_PHONE_INTL = '2349025338413';
+const ADMIN_PHONE_INTL = '2347033900695';
 
 /* Per-network payout rates (null = ask admin) */
 const RATES = {
