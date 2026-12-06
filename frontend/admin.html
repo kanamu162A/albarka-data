@@ -1278,6 +1278,128 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
 @media (max-width:900px){.admin-sound-chip{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important;right:12px!important}}
 @media (max-width:900px){.mobile-nav .nav-item.active{box-shadow:0 14px 24px -8px rgba(79,107,255,.95)!important}}
 </style>
+<style id="page-master">
+/* ============ MASTER PAGES: slim ledger rows + polished panels, forms, stats, filters ============ */
+:root{--pm-r:16px;--pm-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -18px rgba(31,56,204,.28)}
+
+/* ---------- Panels + hero ---------- */
+.panel{border-radius:var(--pm-r)!important;border:1px solid var(--border)!important;box-shadow:var(--pm-shadow)!important;overflow:hidden}
+.panel-head{padding:12px 16px!important;background:linear-gradient(180deg,var(--bg-card),transparent)}
+.search-hero{padding:14px 16px!important;border-bottom:1px solid var(--border)!important;
+  background:radial-gradient(90% 140% at 0% 0%,rgba(79,107,255,.10),transparent 60%),linear-gradient(180deg,var(--primary-light,#eef1ff),var(--bg-card))!important}
+.search-hero-inner{max-width:none!important;margin:0!important}
+.search-headline{margin-bottom:10px!important;gap:10px!important}
+.search-headline-icon{width:34px!important;height:34px!important;border-radius:11px!important;background:linear-gradient(135deg,#4f6bff,#2338c9)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(79,107,255,.9)}
+.search-headline-title{font-size:13.5px!important;font-weight:900!important;letter-spacing:-.3px}
+.search-headline-sub{font-size:10.5px!important}
+.search-bar-row{gap:8px!important}
+.search-field{border-radius:12px!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important;transition:border-color .2s,box-shadow .2s!important}
+.search-field:focus-within{border-color:var(--primary)!important;box-shadow:0 0 0 4px rgba(79,107,255,.14)!important}
+.search-field input{font-size:13px!important}
+.filter-btn{height:40px!important;border-radius:12px!important;border:1px solid var(--border)!important;background:var(--bg-card)!important;font-weight:800!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important}
+.filter-btn:hover{border-color:var(--primary)!important;color:var(--primary)!important}
+.results-bar{padding:8px 16px!important;font-size:11.5px!important;background:var(--bg-card)!important}
+
+/* ---------- Stat cards ---------- */
+.stats-grid{gap:10px!important;margin-bottom:16px!important}
+.stat-card{border-radius:14px!important;padding:12px 14px!important;box-shadow:var(--pm-shadow)!important;border:1px solid var(--border)!important}
+.stat-card::before{opacity:1!important;height:3px!important;background:linear-gradient(90deg,#4f6bff,#7c4dff)!important;border-radius:14px 14px 0 0}
+.stat-card:nth-child(2)::before{background:linear-gradient(90deg,#10b981,#059669)!important}
+.stat-card:nth-child(3)::before{background:linear-gradient(90deg,#3b82f6,#2563eb)!important}
+.stat-card:nth-child(4)::before{background:linear-gradient(90deg,#a855f7,#7c3aed)!important}
+.stat-card:nth-child(5)::before{background:linear-gradient(90deg,#14b8a6,#0d9488)!important}
+.stat-card:nth-child(6)::before{background:linear-gradient(90deg,#f59e0b,#d97706)!important}
+.stat-card:nth-child(7)::before{background:linear-gradient(90deg,#f43f5e,#e11d48)!important}
+.stat-card:hover{transform:translateY(-3px)!important;box-shadow:0 18px 34px -18px rgba(31,56,204,.4)!important}
+.stat-value,.stat-card [class*="value"]{font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+
+/* ---------- SLIM LEDGER ROWS (transactions / deposits / withdrawals) ---------- */
+.txn-card-list{padding:8px 12px 12px!important;gap:0!important;display:flex!important;flex-direction:column!important}
+.txn-card{
+  position:relative;display:grid!important;
+  grid-template-columns:34px minmax(0,1fr) auto auto auto!important;
+  grid-template-areas:"av body bal amt go"!important;
+  align-items:center!important;column-gap:12px!important;row-gap:0!important;
+  padding:8px 10px!important;margin:0!important;min-height:52px;
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;box-shadow:none!important;
+  transition:background .15s!important}
+.txn-card:last-child{border-bottom:0!important}
+.txn-card:hover{background:linear-gradient(90deg,rgba(79,107,255,.07),transparent 70%)!important;transform:none!important;box-shadow:none!important;border-color:var(--border)!important}
+.txn-card::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:3px;border-radius:0 3px 3px 0;background:var(--primary);opacity:0;transition:opacity .15s}
+.txn-card:hover::before{opacity:1}
+.txn-card .txn-avatar{grid-area:av;width:34px!important;height:34px!important;border-radius:10px!important;font-size:13px!important;box-shadow:none!important}
+.txn-card .txn-avatar svg,.txn-card .txn-avatar img{max-width:100%;max-height:100%}
+.txn-card .txn-body{grid-area:body;min-width:0}
+.txn-card .txn-name-row{gap:7px!important;flex-wrap:nowrap!important;margin:0 0 1px!important}
+.txn-card .txn-name{font-size:12.6px!important;font-weight:800!important;letter-spacing:-.2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.txn-card .txn-badge{flex:none;padding:1px 7px!important;font-size:8.5px!important;border-radius:999px!important;letter-spacing:.4px}
+.txn-card .txn-meta{display:flex!important;gap:4px 11px!important;flex-wrap:nowrap!important;overflow:hidden;font-size:10.5px!important;color:var(--text-muted)}
+.txn-card .txn-meta .item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+.txn-card .txn-meta .item.ref{overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.txn-card .txn-meta .item.who{color:var(--text-secondary);font-weight:700}
+.txn-card .txn-meta i{font-size:9px;opacity:.7}
+.txn-card .txn-right{display:contents!important}
+.txn-card .txn-amount{grid-area:amt;display:flex!important;flex-direction:column;align-items:flex-end;justify-content:center;
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:92px;text-align:right}
+.txn-card .txn-amount-label{font-size:8px!important;letter-spacing:.9px!important;font-weight:800!important;color:var(--text-muted)!important}
+.txn-card .txn-amount-value{font-size:13.5px!important;font-weight:900!important;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.txn-card .txn-amount.credit .txn-amount-value{color:#059669!important}
+.txn-card .txn-amount.debit .txn-amount-value{color:var(--text)!important}
+.txn-card .txn-arrow{grid-area:go;width:26px!important;height:26px!important;border-radius:8px!important;font-size:10px!important}
+/* deposit/withdrawal action buttons stay usable */
+.txn-card .txn-actions,.txn-card .actions,.txn-card .row-actions{grid-area:go;display:flex;gap:6px;justify-self:end}
+.txn-card .txn-actions button{width:30px;height:30px;border-radius:9px!important}
+
+@media (min-width:901px){.txn-card.static{grid-template-columns:34px minmax(0,1fr) auto auto 100px!important}.txn-card .bal2{min-width:178px;justify-content:space-between}.txn-card .txn-amount{min-width:104px}}
+/* balance before → after */
+.txn-card .bal2{grid-area:bal;display:flex;align-items:center;gap:7px;padding:4px 9px;border-radius:10px;background:var(--bg-body,#f4f6ff);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.bal2-c{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;min-width:68px}
+.bal2-c em{font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--text-muted)}
+.bal2-c b{font-size:11px;font-weight:800;color:var(--text-secondary)}
+.bal2-c.up b{color:#059669}.bal2-c.down b{color:#e11d48}
+.bal2-arrow{font-size:8px;color:var(--text-muted);opacity:.7}
+[data-theme="dark"] .txn-card .bal2{background:rgba(255,255,255,.04)}
+
+/* tablets / narrow desktop: hide the ref to keep the row on ONE line */
+@media (max-width:1180px){.txn-card .txn-meta .item.ref{display:none}}
+
+/* phones: two-line slim row */
+@media (max-width:900px){
+  .txn-card-list{padding:6px 8px 10px!important}
+  .txn-card{grid-template-columns:34px minmax(0,1fr) auto!important;grid-template-areas:"av name amt" "av meta st" "av bal bal" "av go go"!important;
+    column-gap:10px!important;row-gap:2px!important;padding:9px 6px!important;align-items:center!important}
+  .txn-card .txn-body,.txn-card .txn-name-row{display:contents!important}
+  .txn-card .txn-name{grid-area:name;font-size:12.8px!important}
+  .txn-card .txn-badge{grid-area:st;justify-self:end}
+  .txn-card .txn-meta{grid-area:meta;min-width:0}
+  .txn-card .txn-avatar{align-self:start;margin-top:2px}
+  .txn-card .txn-arrow{display:none!important}
+  .txn-card .txn-amount{min-width:0}
+  .txn-card .txn-amount-label{display:none}
+  .txn-card .txn-meta{gap:2px 9px!important}
+  .txn-card .txn-meta .item.ref,.txn-card .txn-meta .item.mono{display:none}
+  .txn-card .txn-actions{margin-top:2px}
+  .txn-card .txn-actions:not(:has(.approve)){display:none}
+  .txn-card .bal2{justify-self:start;padding:3px 8px;gap:6px;border-radius:8px;width:fit-content}
+  .bal2-c{flex-direction:row;align-items:baseline;gap:5px;min-width:0}
+  .bal2-c em{font-size:7.5px}
+  .bal2-c b{font-size:10.5px}
+}
+
+@media (max-width:560px){.timeframe-bar{flex-direction:column!important;align-items:stretch!important;gap:6px!important}.timeframe-bar .tf-meta{display:none!important}.tf-left{width:100%;justify-content:space-between}.tf-pills{flex:1;min-width:0}.tf-title{display:none}}
+.timeframe-bar{border-radius:14px!important;box-shadow:var(--pm-shadow)!important}
+/* ---------- Forms, buttons, modals ---------- */
+.up-btn,.btn,.btn-primary{border-radius:11px!important;font-weight:800!important;letter-spacing:-.1px}
+.up-btn:not(.ghost){background:linear-gradient(135deg,#4f6bff,#2338c9)!important;color:#fff!important;border:0!important;box-shadow:0 10px 20px -10px rgba(79,107,255,.9)!important}
+.up-btn.ghost{background:var(--bg-card)!important;border:1px solid var(--border)!important;color:var(--text-secondary)!important;box-shadow:none!important}
+input.up-input,.fund-input,input[type=text],input[type=number],input[type=password],input[type=email],select,textarea{border-radius:11px!important}
+.modal-overlay,.modal-backdrop{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal,.modal-box,.modal-content{border-radius:18px!important;box-shadow:0 30px 70px -20px rgba(5,8,35,.55)!important;border:1px solid var(--border)!important}
+.notice{border-radius:12px!important;line-height:1.5}
+.pager,.panel-footer{background:var(--bg-card)}
+.page-btn{border-radius:9px!important}
+.content{max-width:1500px}
+</style>
 </head>
 <body>
 
@@ -2391,9 +2513,30 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
   window.clearUserSearch = clearUserSearch;
   /* ---------- user profile: balances, history, edit ---------- */
   state.profileTx = []; let profileSeq = 0, profile = null, openingId = null;
-  function rawBalance(t, side) { const m = t?.metadata || {}; return t?.['balance_'+side] ?? m['balance_'+side] ?? m[side === 'before' ? 'balanceBefore' : 'balanceAfter']; }
+  function rawBalance(t, side) {
+    const m = t?.metadata || {};
+    const other = side === 'before' ? 'after' : 'before';
+    const read = (sd) => t?.['balance_' + sd] ?? m['balance_' + sd] ?? m['wallet_' + sd] ?? m[sd + '_balance'] ?? m[sd === 'before' ? 'balanceBefore' : 'balanceAfter'];
+    const ok = (v) => v != null && v !== '' && !isNaN(Number(v));
+    const v = read(side);
+    if (ok(v)) return v;
+    // one side missing: work it out from the other side + amount (only for completed money movements)
+    const st = String(t?.status || '').toLowerCase();
+    if (!['success', 'successful', 'completed', 'approved'].includes(st)) return null;
+    const o = read(other); const amt = Number(t?.final_amount ?? t?.amount ?? 0);
+    if (!ok(o) || !(amt > 0)) return null;
+    let dir = String(t?.direction || m.direction || '').toUpperCase();
+    if (!dir) { try { dir = ['deposit', 'refund', 'manual_fund'].includes(txnKind(t)) ? 'CREDIT' : 'DEBIT'; } catch (_) { dir = 'DEBIT'; } }
+    const sign = dir === 'CREDIT' ? 1 : -1;
+    const val = side === 'after' ? Number(o) + sign * amt : Number(o) - sign * amt;
+    return Math.round(val * 100) / 100;
+  }
   function balanceText(t, side) { const v = rawBalance(t, side); return v == null || v === '' || isNaN(Number(v)) ? '—' : fmtMoney(v); }
-  function balanceStrip(t) { return `<div class="bal-strip"><em>Balance</em> ${balanceText(t,'before')} <em>→</em> ${balanceText(t,'after')}</div>`; }
+  function balanceStrip(t) {
+    const b = balanceText(t, 'before'), a = balanceText(t, 'after');
+    const up = (() => { const x = rawBalance(t, 'before'), y = rawBalance(t, 'after'); return x != null && y != null ? Number(y) - Number(x) : 0; })();
+    return `<div class="bal2"><span class="bal2-c"><em>Before</em><b>${b}</b></span><i class="fas fa-arrow-right bal2-arrow"></i><span class="bal2-c ${up > 0 ? 'up' : up < 0 ? 'down' : ''}"><em>After</em><b>${a}</b></span></div>`;
+  }
 
   function mergeTx(oldList, newList) { const m = new Map(); [...(oldList||[]), ...(newList||[])].forEach(t => m.set(String(t.id || t.reference), t)); return Array.from(m.values()); }
   function moreButton() { return state.txNoMore ? '' : `<div style="text-align:center;padding:12px"><button class="up-btn ghost" onclick="moreTransactions()">Load older transactions</button></div>`; }
@@ -2603,7 +2746,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
       const m = t.metadata || {}; const k = txnKind(t); const ph = t.phone || m.phone || t.recipient || '—'; const am = getAmount(t); const st = getStatus(t);
       const pr = m.product_name || t.description || t.product || `${kindLabel(k)} Transaction`; const rf = t.reference || t.tx_ref || '—';
       const isC = ['deposit','refund','manual_fund'].includes(k);
-      return `<div class="txn-card" onclick="viewTransaction('${esc(t.id || t._id || t.reference || '')}')"><div class="txn-avatar ${kindAvatarClass(t)}">${kindAvatarHtml(t)}</div><div class="txn-body"><div class="txn-name-row"><span class="txn-name">${esc(pr)}</span><span class="txn-badge ${st}">${esc(statusLabel(st))}</span></div><div class="txn-meta"><span class="item mono"><i class="fas fa-phone"></i> ${esc(ph)}</span><span class="item"><i class="fas fa-hashtag"></i> ${esc(rf)}</span><span class="item"><i class="fas fa-clock"></i> ${timeAgo(getDate(t))}</span></div></div><div class="txn-right"><div class="txn-amount ${isC?'credit':'debit'}"><span class="txn-amount-label">${isC?'Credit':'Amount'}</span><span class="txn-amount-value">${isC?'+':''}${fmtMoney(am)}</span></div><div class="txn-arrow"><i class="fas fa-arrow-right"></i></div></div></div>`;
+      return `<div class="txn-card" onclick="viewTransaction('${esc(t.id || t._id || t.reference || '')}')"><div class="txn-avatar ${kindAvatarClass(t)}">${kindAvatarHtml(t)}</div><div class="txn-body"><div class="txn-name-row"><span class="txn-name">${esc(pr)}</span><span class="txn-badge ${st}">${esc(statusLabel(st))}</span></div><div class="txn-meta">${(t.user_name||m.user_name) ? `<span class="item who"><i class="fas fa-user"></i> ${esc(t.user_name||m.user_name)}</span>` : ''}${ph && ph !== '—' ? `<span class="item mono"><i class="fas fa-phone"></i> ${esc(ph)}</span>` : ''}<span class="item mono ref"><i class="fas fa-hashtag"></i> ${esc(rf)}</span><span class="item"><i class="fas fa-clock"></i> ${timeAgo(getDate(t))}</span></div></div><div class="txn-right"><div class="txn-amount ${isC?'credit':'debit'}"><span class="txn-amount-label">${isC?'Credit':'Amount'}</span><span class="txn-amount-value">${isC?'+':''}${fmtMoney(am)}</span></div><div class="txn-arrow"><i class="fas fa-arrow-right"></i></div></div></div>`;
     }).join('')}</div>`;
     renderPager('transactionsPagination', cp, ti, per, 'txn');
     c.querySelectorAll('.txn-card').forEach((el, i) => el.insertAdjacentHTML('beforeend', balanceStrip(slice[i])));
@@ -2643,6 +2786,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     if (!ti) { c.innerHTML = `<div class="user-empty"><div class="user-empty-icon"><i class="fas fa-arrow-down"></i></div><div class="user-empty-title">No deposits</div><div class="user-empty-text">Wallet top-ups will appear here.</div></div>`; const p = $('#depositsPagination'); if (p) { p.style.display = 'none'; p.innerHTML = ''; } return; }
     const slice = list.slice((cp-1)*per, cp*per);
     c.innerHTML = `<div class="txn-card-list">${slice.map(d => { const name = d.user_name || d.name || 'Unknown'; const ini = name.charAt(0).toUpperCase(); const am = getAmount(d); const st = getStatus(d); const isP = st === 'pending'; return `<div class="txn-card static"><div class="txn-avatar deposit">${esc(ini)}</div><div class="txn-body"><div class="txn-name-row"><span class="txn-name">${esc(name)}</span><span class="txn-badge ${st}">${esc(statusLabel(st))}</span></div><div class="txn-meta"><span class="item"><i class="fas fa-envelope"></i> ${esc(d.user_email||d.email||'—')}</span><span class="item mono"><i class="fas fa-hashtag"></i> ${esc(d.reference||d.tx_ref||'—')}</span><span class="item"><i class="fas fa-clock"></i> ${timeAgo(getDate(d))}</span></div></div><div class="txn-right"><div class="txn-amount credit"><span class="txn-amount-label">Amount</span><span class="txn-amount-value">+${fmtMoney(am)}</span></div><div class="txn-actions">${isP?`<button class="approve" onclick="event.stopPropagation();openApproveDepositModal('${esc(d.id)}')"><i class="fas fa-check"></i></button><button class="reject" onclick="event.stopPropagation();openRejectDepositModal('${esc(d.id)}')"><i class="fas fa-times"></i></button>`:''}<button class="view" onclick="event.stopPropagation();viewDeposit('${esc(d.id)}')"><i class="fas fa-eye"></i></button></div></div></div>`; }).join('')}</div>`;
+    c.querySelectorAll('.txn-card').forEach((el, i) => el.insertAdjacentHTML('beforeend', balanceStrip(slice[i])));
     renderPager('depositsPagination', cp, ti, per, 'deposit');
   }
   window.renderDeposits = renderDeposits;
@@ -2673,6 +2817,7 @@ body.push-on .admin-alert-btn::after{content:"";position:absolute;left:3px;top:3
     if (!ti) { c.innerHTML = `<div class="user-empty"><div class="user-empty-icon"><i class="fas fa-arrow-up"></i></div><div class="user-empty-title">No withdrawal requests</div><div class="user-empty-text">Payouts will appear here.</div></div>`; const p = $('#withdrawalsPagination'); if (p) { p.style.display = 'none'; p.innerHTML = ''; } return; }
     const slice = list.slice((cp-1)*per, cp*per);
     c.innerHTML = `<div class="txn-card-list">${slice.map(w => { const name = w.user_name || 'Unknown'; const ini = name.charAt(0).toUpperCase(); const am = getAmount(w); const st = getStatus(w); const isP = st === 'pending'; return `<div class="txn-card static"><div class="txn-avatar withdraw">${esc(ini)}</div><div class="txn-body"><div class="txn-name-row"><span class="txn-name">${esc(name)}</span><span class="txn-badge ${st}">${esc(statusLabel(st))}</span></div><div class="txn-meta"><span class="item"><i class="fas fa-building-columns"></i> ${esc(w.bank_name||'—')}</span><span class="item mono"><i class="fas fa-hashtag"></i> ${esc(w.reference||'—')}</span><span class="item"><i class="fas fa-clock"></i> ${timeAgo(getDate(w))}</span></div></div><div class="txn-right"><div class="txn-amount debit"><span class="txn-amount-label">Amount</span><span class="txn-amount-value">−${fmtMoney(am)}</span></div><div class="txn-actions">${isP?`<button class="approve" onclick="event.stopPropagation();openApproveModal('${esc(w.id)}')"><i class="fas fa-check"></i></button><button class="reject" onclick="event.stopPropagation();openRejectModal('${esc(w.id)}')"><i class="fas fa-times"></i></button>`:''}<button class="view" onclick="event.stopPropagation();viewWithdrawal('${esc(w.id)}')"><i class="fas fa-eye"></i></button></div></div></div>`; }).join('')}</div>`;
+    c.querySelectorAll('.txn-card').forEach((el, i) => el.insertAdjacentHTML('beforeend', balanceStrip(slice[i])));
     renderPager('withdrawalsPagination', cp, ti, per, 'withdrawal');
   }
   window.renderWithdrawals = renderWithdrawals;

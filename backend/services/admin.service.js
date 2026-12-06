@@ -174,10 +174,10 @@ export async function manualFund({
       `INSERT INTO transactions
          (user_id, reference, type, service, direction,
           amount, final_amount, status,
-          description, metadata, created_at, updated_at)
+          description, metadata, balance_before, balance_after, created_at, updated_at)
        VALUES ($1,$2,'MANUAL_CREDIT','manual_fund','CREDIT',
           $3,$3,'SUCCESS',
-          $4,$5::jsonb,NOW(),NOW())
+          $4,$5::jsonb,$6,$7,NOW(),NOW())
        RETURNING *`,
       [
         userId,
@@ -195,6 +195,8 @@ export async function manualFund({
           kind:          'manual_fund',
           ...metadata,
         }),
+        walletBefore,
+        walletAfter,
       ]
     );
     txnRow = txnRows[0] || null;
@@ -286,10 +288,10 @@ export async function manualDebit({
       `INSERT INTO transactions
          (user_id, reference, type, service, direction,
           amount, final_amount, status,
-          description, metadata, created_at, updated_at)
+          description, metadata, balance_before, balance_after, created_at, updated_at)
        VALUES ($1,$2,'MANUAL_DEBIT','manual_debit','DEBIT',
           $3,$3,'SUCCESS',
-          $4,$5::jsonb,NOW(),NOW())
+          $4,$5::jsonb,$6,$7,NOW(),NOW())
        RETURNING *`,
       [
         userId,
@@ -307,6 +309,8 @@ export async function manualDebit({
           kind:          'manual_debit',
           ...metadata,
         }),
+        walletBefore,
+        walletAfter,
       ]
     );
     txnRow = txnRows[0] || null;
