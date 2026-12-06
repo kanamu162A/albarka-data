@@ -26,6 +26,7 @@
 
 import { query } from '../config/database.js';
 import { creditWallet } from '../services/wallet.service.js';
+import { claimBankRef, releaseBankRef } from '../services/admin.service.js'; // shared unique bank-ref registry (also used by manual fund)
 
 /* ============================================================
    ⭐ SHARED CONSTANTS + HELPERS
@@ -247,6 +248,23 @@ export async function approveDeposit(req, res) {
   if (!bankRef)           return res.status(422).json({ success: false, message: 'Bank reference is required' });
   if (bankRef.length < 4) return res.status(422).json({ success: false, message: 'Reference too short' });
 
+  /* ⭐ UNIQUE BANK REFERENCE GUARD — runs BEFORE any wallet movement.
+     Same registry as manual fund: a ref used anywhere (manual fund, another deposit) is refused.
+     Atomic at DB level, so two admins approving at once cannot both pass. */
+  try {
+    await claimBankRef({ bankRef, userId: null, reference: String(req.params.id), source: 'deposit-approval', adminId });
+  } catch (e) {
+    if (e.code === 'DUPLICATE_REFERENCE') {
+      return res.status(409).json({
+        success: false,
+        message: 'This bank reference has already been used. Duplicate funding blocked.',
+        code: 'DUPLICATE_REFERENCE',
+      });
+    }
+    console.error('[walletAdmin.approveDeposit] ref guard failed:', e);
+    return res.status(e.status || 500).json({ success: false, message: e.message || 'Could not verify reference' });
+  }
+
   try {
     /* ---- wallet_ledger path (atomic claim) ---- */
     const { rows: claimed } = await query(
@@ -349,6 +367,7 @@ export async function approveDeposit(req, res) {
          LIMIT 1`,
         [req.params.id]
       );
+      await releaseBankRef(bankRef);   // nothing was approved -> give the reference back
       if (!existing[0]) {
         return res.status(404).json({ success: false, message: 'Deposit not found' });
       }
@@ -374,6 +393,8 @@ export async function approveDeposit(req, res) {
     });
   } catch (err) {
     console.error('[walletAdmin.approveDeposit]', err);
+
+    await releaseBankRef(bankRef);   // approval failed -> admin may retry with the same reference
 
     /* ⭐ Roll the claim back so the admin can retry */
     try {
