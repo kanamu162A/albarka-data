@@ -1,5 +1,7 @@
 // backend/services/adminPush.service.js   (ESM, Postgres)   npm i web-push
-import webpush from 'web-push';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const webpush = require('web-push'); // CommonJS package: load safely from ESM
 
 // db = your query function. Edit ONLY this import line to match config/database.js
 // (it must give: query(text, params) -> { rows })
