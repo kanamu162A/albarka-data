@@ -124,7 +124,7 @@ export async function getUserFullDetails({ userId, email, phone }) {
 
 export async function manualFund({
   adminId, adminEmail, userId, amount, reason,
-  source = 'support', metadata = {}, bankRef = null,
+  source = 'support', metadata = {}, bankRef = null, adminReference = null,
 }) {
   if (!adminId)               throw new Error('Admin ID is required');
   if (!userId)                throw new Error('User ID is required');
@@ -145,10 +145,10 @@ export async function manualFund({
   const reference = wallet.generateUniqueReference('MANUAL-FUND');
 
   // Bank reference is REQUIRED and must be unique (blocks funding the same bank transfer twice)
-  const rawBankRef = bankRef || metadata.bank_ref || metadata.bank_reference || metadata.reference || null;
+  const rawBankRef = bankRef || adminReference || metadata.bank_ref || metadata.bank_reference || metadata.reference || null;
   if (!rawBankRef) { const e = new Error('Bank reference is required'); e.status = 400; e.statusCode = 400; throw e; }
   const claimedRef = await claimBankRef({ bankRef: rawBankRef, userId, reference, source, adminId });
-  metadata = { ...metadata, bank_ref: claimedRef };
+  metadata = { ...metadata, bank_ref: claimedRef, admin_reference: String(adminReference || rawBankRef).trim() };
 
   let result;
   try {
@@ -247,7 +247,7 @@ export async function manualFund({
 
 export async function manualDebit({
   adminId, adminEmail, userId, amount, reason,
-  source = 'correction', metadata = {},
+  source = 'correction', metadata = {}, adminReference = null,
 }) {
   if (!adminId)               throw new Error('Admin ID is required');
   if (!userId)                throw new Error('User ID is required');
@@ -266,6 +266,7 @@ export async function manualDebit({
   if (!user) throw new Error('Target user not found');
 
   const reference = wallet.generateUniqueReference('MANUAL-DEBIT');
+  if (adminReference) metadata = { ...metadata, admin_reference: String(adminReference).trim() };
 
   const result = await wallet.debitWallet({
     userId,
