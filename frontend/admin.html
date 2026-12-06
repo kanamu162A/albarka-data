@@ -1109,6 +1109,9 @@ body{font-size:12.5px}
 <link rel="manifest" href="/manifest-admin.webmanifest">
 <meta name="theme-color" content="#0b5fff">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Albarka Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style id="nav-master">
 /* ============ MASTER NAV: sidebar + drawer + topbar + bottom nav + alerts card ============ */
 :root{--nv-a:#4f6bff;--nv-b:#2338c9;--nv-glow:rgba(79,107,255,.55)}
@@ -1453,6 +1456,19 @@ section[id^="tab-"]{gap:8px}
 .admin-sound-chip{opacity:.8!important;bottom:calc(env(safe-area-inset-bottom,0px) + 80px)!important}
 }
 </style>
+<style id="notif-bar-css">
+.notif-bar{display:none!important}
+@media (max-width:900px){
+.notif-bar{display:block!important;margin:0 0 8px}
+.notif-bar .nb{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:9px 11px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);box-shadow:var(--shadow-xs)}
+.notif-bar .nb>i{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--primary-light);color:var(--primary-dark)}
+.notif-bar .nb.bad>i{background:#fee2e2;color:#b91c1c}.notif-bar .nb.warn>i{background:var(--warning-light);color:var(--warning-dark)}
+.notif-bar .nb-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+.notif-bar .nb-t b{font-size:12.5px;color:var(--text-primary)}
+.notif-bar .nb-t span{font-size:10.5px;line-height:1.35;color:var(--text-secondary)}
+.notif-bar .nb button{border:0;border-radius:999px;padding:8px 12px;font:700 11.5px inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#4f6bff,#2d3fd4)}
+}
+</style>
 </head>
 <body>
 
@@ -1568,6 +1584,7 @@ section[id^="tab-"]{gap:8px}
     </header>
 
     <div class="content" id="content">
+      <div class="notif-bar" style="display:none"></div>
       <section id="tab-overview">
         <div class="timeframe-bar">
           <div class="tf-left">
@@ -3254,7 +3271,7 @@ section[id^="tab-"]{gap:8px}
       working:     { cls: 'warn', ico: 'fa-spinner fa-spin', title: 'Setting up…',     sub: 'Please wait a moment.',                         btn: null },
       denied:      { cls: 'bad',  ico: 'fa-ban',           title: 'Alerts blocked',    sub: 'Allow notifications for this site in your browser settings, then tap Retry.', btn: 'Retry', act: 'enable', bi: 'fa-rotate' },
       install:     { cls: 'warn', ico: 'fa-mobile-screen', title: 'Install the app',   sub: 'iPhone: tap Share, then Add to Home Screen. Open Albarka Admin from the icon and tap Enable.', btn: null },
-      unsupported: { cls: 'bad',  ico: 'fa-triangle-exclamation', title: 'Not supported', sub: 'This browser cannot receive background alerts. Use Chrome, or Safari installed to the Home Screen.', btn: null },
+      unsupported: { cls: 'bad',  ico: 'fa-triangle-exclamation', title: 'Not supported', sub: 'This browser cannot receive background alerts. Android: open this page in Chrome (not inside WhatsApp/Facebook). iPhone: Share, Add to Home Screen.', btn: null },
       error:       { cls: 'bad',  ico: 'fa-plug-circle-xmark', title: 'Could not connect', sub: '', btn: 'Try again', act: 'enable', bi: 'fa-rotate' }
     };
     let current = 'off', errMsg = '';
@@ -3264,6 +3281,11 @@ section[id^="tab-"]{gap:8px}
       const sub = key === 'error' ? (errMsg || 'Server did not accept this device.') : v.sub;
       const html = `<div class="notif-card ${v.cls}"><div class="nc-top"><div class="nc-ico"><i class="fas ${v.ico}"></i></div><div class="nc-txt"><div class="nc-title">${v.title}</div><div class="nc-sub">${esc(sub)}</div></div></div>${v.btn ? `<button class="nc-btn" data-push-act="${v.act}" type="button"><i class="fas ${v.bi}"></i> ${v.btn}</button>` : ''}</div>`;
       document.querySelectorAll('.notif-mount').forEach(m => { m.innerHTML = html; });
+      document.querySelectorAll('.notif-bar').forEach(m => {
+        if (key === 'on' || key === 'working') { m.innerHTML = ''; m.style.display = 'none'; return; }
+        m.style.display = '';
+        m.innerHTML = `<div class="nb ${v.cls}"><i class="fas ${v.ico}"></i><div class="nb-t"><b>${v.title}</b><span>${esc(sub)}</span></div>${v.btn ? `<button type="button" data-push-act="${v.act}">${v.btn}</button>` : ''}</div>`;
+      });
       document.body.classList.toggle('push-on', key === 'on');
     }
     async function send(sub) {
