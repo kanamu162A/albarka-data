@@ -3416,15 +3416,16 @@ section[id^="tab-"]{gap:8px}
     function speak(text) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-NG'; u.rate = 0.95; u.volume = 1; speechSynthesis.speak(u); } catch (_) {} }
     function show(name, amount) {
       if (!el) { el = document.createElement('div'); el.className = 'payrx'; el.onclick = () => { hide(); switchTab('deposits'); }; document.body.appendChild(el); }
-      el.innerHTML = `<div class="pi"><i class="fas fa-circle-check"></i></div><div class="pt"><small>Payment received</small><b>+${esc(fmtMoney(amount))}</b><span>${esc(name)} · Albarka Data</span></div>`;
+      el.innerHTML = `<div class="pi"><i class="fas fa-circle-check"></i></div><div class="pt"><small>Funding received</small><b>+${esc(fmtMoney(amount))}</b><span>${esc(name)} · Albarka Data</span></div>`;
       requestAnimationFrame(() => el.classList.add('show'));
       clearTimeout(t); t = setTimeout(hide, 9000);
-      setTimeout(() => speak(`Albarka Data. Payment received. ${words(amount)} naira from ${name}.`), 700);
+      setTimeout(() => speak(`Albarka Data. Funding was received. ${words(amount)} naira, from ${name}.`), 700);
     }
     function hide() { if (el) el.classList.remove('show'); }
     return { show, hide };
   })();
   window.PayRx = PayRx;
+  document.addEventListener('pointerdown', function u() { try { const x = new SpeechSynthesisUtterance(' '); x.volume = 0; speechSynthesis.speak(x); } catch (_) {} document.removeEventListener('pointerdown', u); }, { once: true });
   function addAlert(type, item) {
     const id = aId(type, item);
     if (!id) return;
