@@ -15,11 +15,10 @@ function pushOnDeposit(req, res, next) {
       if (res.statusCode >= 200 && res.statusCode < 300) {
         const b = req.body || {};
         const amt = Number(b.amount);
-        const who = req.user?.full_name || req.user?.name || [req.user?.first_name, req.user?.last_name].filter(Boolean).join(' ') || 'A customer';
-        const money = Number.isFinite(amt) && amt > 0 ? '₦' + amt.toLocaleString('en-NG', { minimumFractionDigits: 2 }) : 'A deposit';
+        const amount = Number.isFinite(amt) && amt > 0 ? ' · ₦' + amt.toLocaleString('en-NG') : '';
         notifyAdmins({
-          title: `💰 Payment received · ${money}`,
-          body: `${who} sent ${money} to Albarka Data. Tap to confirm and fund.`,
+          title: '💰 New Deposit Request',
+          body: `A user just requested a deposit${amount}. Tap to fund.`,
           tag: 'dep-' + Date.now(),
           data: { type: 'deposit', userId: req.user?.id }
         });
