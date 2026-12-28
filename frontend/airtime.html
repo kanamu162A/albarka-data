@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0a4534">
-  <title>Buy Airtime — albarka</title>
+  <meta name="theme-color" content="#0a1244">
+  <title>Buy Airtime - Albarka Data</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,18 +25,18 @@
       --air-shadow-sm: 0 2px 8px -2px rgba(15, 35, 28, 0.08), 0 6px 18px -6px rgba(15, 35, 28, 0.10);
       --air-shadow-md: 0 8px 24px -6px rgba(15, 35, 28, 0.12), 0 4px 12px -4px rgba(15, 35, 28, 0.08);
       --air-shadow-lg: 0 14px 40px -10px rgba(15, 35, 28, 0.16), 0 6px 16px -6px rgba(15, 35, 28, 0.10);
-      --air-shadow-hover: 0 12px 32px -8px rgba(15, 35, 28, 0.16), 0 6px 16px -4px rgba(10, 69, 52, 0.10);
+      --air-shadow-hover: 0 12px 32px -8px rgba(15, 35, 28, 0.16), 0 6px 16px -4px rgba(31, 56, 204, 0.10);
       --air-border: rgba(15, 45, 35, 0.09);
-      --air-border-hover: rgba(10, 69, 52, 0.22);
+      --air-border-hover: rgba(31, 56, 204, 0.22);
       --air-surface: #ffffff;
       --air-surface-muted: #f6f9f7;
       --air-surface-elevated: #ffffff;
       --air-text: #0a0f0d;
       --air-text-muted: #5f6b66;
       --air-text-subtle: #8b9590;
-      --air-accent: #0a4534;
-      --air-accent-soft: rgba(10, 69, 52, 0.09);
-      --air-accent-ring: rgba(10, 69, 52, 0.16);
+      --air-accent: #1f38cc;
+      --air-accent-soft: rgba(31, 56, 204, 0.09);
+      --air-accent-ring: rgba(31, 56, 204, 0.16);
       --air-danger: #dc2626;
       --air-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --air-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -141,7 +141,7 @@
       content: '';
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(ellipse 60% 40% at 15% -5%, rgba(10, 69, 52, 0.05) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 15% -5%, rgba(31, 56, 204, 0.05) 0%, transparent 55%),
         radial-gradient(ellipse 55% 40% at 100% 15%, rgba(245, 197, 66, 0.04) 0%, transparent 55%),
         linear-gradient(180deg, #f7f9f8 0%, #f2f6f4 100%);
     }
@@ -311,7 +311,7 @@
     .phone-input:hover { background: var(--air-surface); border-color: var(--air-border-hover); }
     .phone-input:focus {
       background: var(--air-surface); border-color: var(--air-accent);
-      box-shadow: 0 0 0 3.5px var(--air-accent-ring), 0 2px 8px -2px rgba(10, 69, 52, 0.08);
+      box-shadow: 0 0 0 3.5px var(--air-accent-ring), 0 2px 8px -2px rgba(31, 56, 204, 0.08);
     }
     .phone-input.error {
       border-color: var(--air-danger); background: rgba(220, 38, 38, 0.04);
@@ -778,7 +778,7 @@
     .pm-hero-title {
       font-size: 21px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 3px;
     }
-    .pm-hero.pm-hero-success    .pm-hero-title { color: #0a4534; }
+    .pm-hero.pm-hero-success    .pm-hero-title { color: #1f38cc; }
     .pm-hero.pm-hero-processing .pm-hero-title { color: #92400e; }
     .pm-hero.pm-hero-failed     .pm-hero-title { color: #7f1d1d; }
     .pm-hero.pm-hero-refunded   .pm-hero-title { color: #1e1b4b; }
@@ -963,7 +963,7 @@
       padding: 0 18px; margin: 16px auto 0; border-radius: 13px;
       font-size: 13.5px; font-weight: 800; letter-spacing: 0.15px;
       box-shadow:
-        0 4px 14px -3px rgba(10, 69, 52, 0.20),
+        0 4px 14px -3px rgba(31, 56, 204, 0.20),
         0 2px 6px rgba(15, 35, 28, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
@@ -975,7 +975,7 @@
     .airtime-page select:focus,
     .airtime-page textarea:focus {
       outline: none; border-color: var(--air-accent);
-      box-shadow: 0 0 0 3.5px var(--air-accent-ring), 0 3px 12px rgba(10, 69, 52, 0.07);
+      box-shadow: 0 0 0 3.5px var(--air-accent-ring), 0 3px 12px rgba(31, 56, 204, 0.07);
     }
     .airtime-page .page-head { margin-bottom: 6px; }
     @media (max-width: 640px) {
@@ -1008,10 +1008,10 @@
     .recent-purchases-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
     .recent-purchases-title { margin:0; font-size:15px; font-weight:800; color:var(--air-text,#111); }
     .recent-purchases-subtitle { margin:4px 0 0; font-size:11px; color:var(--air-text-muted,#6b7280); }
-    .recent-refresh { border:1px solid var(--air-border,#e5e7eb); background:var(--air-surface,#fff); color:var(--air-accent,#0a4534); border-radius:10px; padding:8px 10px; font-weight:700; font-size:12px; cursor:pointer; }
+    .recent-refresh { border:1px solid var(--air-border,#e5e7eb); background:var(--air-surface,#fff); color:var(--air-accent,#1f38cc); border-radius:10px; padding:8px 10px; font-weight:700; font-size:12px; cursor:pointer; }
     .recent-provider-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:12px 0; }
     .recent-provider-tab { border:1px solid var(--air-border,#e5e7eb); background:var(--air-surface-muted,#f7f9f8); color:var(--air-text-muted,#6b7280); padding:9px 4px; border-radius:11px; font-size:11px; font-weight:800; cursor:pointer; }
-    .recent-provider-tab.active { background:var(--air-accent-soft,rgba(10,69,52,.08)); color:var(--air-accent,#0a4534); border-color:var(--air-accent,#0a4534); }
+    .recent-provider-tab.active { background:var(--air-accent-soft,rgba(10,69,52,.08)); color:var(--air-accent,#1f38cc); border-color:var(--air-accent,#1f38cc); }
     .recent-tx-list { display:grid; gap:8px; }
     .recent-tx-row { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--air-border,#eee); }
     .recent-tx-row:last-child { border-bottom:0; }
@@ -1029,6 +1029,11 @@
     @media (max-width:360px) { .recent-purchases { padding:12px; } .recent-provider-tabs { gap:4px; } .recent-provider-tab { font-size:10px; } }
   </style>
 
+  <!-- Faster page switching -->
+  <style>@view-transition { navigation: auto; }</style>
+  <script type="speculationrules">
+  {"prefetch":[{"where":{"href_matches":["/","/data.html","/airtime.html"]},"eagerness":"moderate"}]}
+  </script>
 </head>
 <body>
 
@@ -1039,7 +1044,7 @@
     <!-- STEP 1 — CATEGORIES -->
     <section class="step" id="step-categories" aria-labelledby="cat-title">
       <div class="page-head">
-        <button class="back-btn" type="button" onclick="location.href='/home.html'" aria-label="Back to home">
+        <button class="back-btn" type="button" onclick="location.href='/'" aria-label="Back to home">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
           </svg>
@@ -1589,13 +1594,6 @@
       function boot() {
         injectAllLogos();
 
-        let tries = 0;
-        const retry = setInterval(function () {
-          injectAllLogos();
-          tries++;
-          if (tries > 40) clearInterval(retry);
-        }, 80);
-
         ['categoryList', 'bundlesList', 'selectedBundleCard', 'payBundleCard'].forEach(observeContainer);
         ['step-categories', 'step-bundles', 'step-checkout', 'step-pay'].forEach(observeStep);
 
@@ -1614,10 +1612,6 @@
 
       window.addEventListener('load', function () {
         injectAllLogos();
-        setTimeout(injectAllLogos, 200);
-        setTimeout(injectAllLogos, 600);
-        setTimeout(injectAllLogos, 1200);
-        setTimeout(injectAllLogos, 2500);
       });
 
       /* ------------------------------------------------------------
