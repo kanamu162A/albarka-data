@@ -124,6 +124,11 @@
       body.home .services-grid { flex: 0 0 auto !important; grid-auto-rows: clamp(64px, calc((100dvh - 536px) / 2), 108px); }
     }
   </style>
+  <!-- Faster page switching -->
+  <style>@view-transition { navigation: auto; }</style>
+  <script type="speculationrules">
+  {"prefetch":[{"where":{"href_matches":["/","/data.html","/airtime.html"]},"eagerness":"moderate"}]}
+  </script>
 </head>
 <body class="home">
 
