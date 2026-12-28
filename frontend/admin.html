@@ -2195,7 +2195,6 @@ section[id^="tab-"]{gap:8px}
     fund:{title:'Manual Fund',sub:''}, archived:{title:'Archived',sub:''}, mismatches:{title:'Mismatches',sub:''}, drift:{title:'Wallet Drift',sub:''},
   };
   function switchTab(tab) {
-    const l = document.getElementById('pageLoader'); if (l) { l.classList.add('active'); clearTimeout(window.__lt); window.__lt = setTimeout(() => l.classList.remove('active'), 650); }
     state.activeTab = tab;
     $$('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     ['overview','analytics','users','transactions','deposits','withdrawals','fund','archived','mismatches','drift'].forEach(t => { const el = document.getElementById('tab-'+t); if (el) el.style.display = t === tab ? 'block' : 'none'; });
@@ -3449,7 +3448,10 @@ section[id^="tab-"]{gap:8px}
   renderAdminAlerts();
   setInterval(() => { if (!document.hidden) detectNewApprovals(); }, 8000);
 
+  let lastReturnCheck = 0;
   async function checkForPendingOnReturn() {
+    if (Date.now() - lastReturnCheck < 3000) return; // focus and visibility fire together
+    lastReturnCheck = Date.now();
     try {
       await Promise.all([fetchDep(), fetchWd()]);
       const pendingDeposits = (state.deposits || []).filter(d => getStatus(d) === 'pending');
