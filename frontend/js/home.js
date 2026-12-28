@@ -276,8 +276,6 @@ function resolveBalanceBefore(tx) {
     const after = Number(meta.balance_after);
     return isCredit ? after - amt : after + amt;
   }
-  const currentBalance = currentUser ? userBalanceOf(currentUser) : null;
-  if (currentBalance != null) return isCredit ? currentBalance - amt : currentBalance + amt;
   return null;
 }
 
@@ -655,7 +653,7 @@ if (txmShare) {
     const units  = isElec ? extractUnits(currentTx) : '';
 
     const lines = [
-      `Shatova Receipt`,
+      `Albarka Data Receipt`,
       `─────────────`,
       `Account: ${holder}`,
       title,
@@ -674,7 +672,7 @@ if (txmShare) {
     const text = lines.join('\n');
 
     if (navigator.share) {
-      navigator.share({ title: 'Shatova Receipt', text }).catch(() => {});
+      navigator.share({ title: 'Albarka Data Receipt', text }).catch(() => {});
     } else {
       navigator.clipboard.writeText(text)
         .then(() => showToast('Receipt copied to clipboard', 'success'))
@@ -709,11 +707,11 @@ if (txmPrint) {
       (isElec && units ? `<div class="row"><span class="label">Units</span><span class="value">${escapeHtml(units)} kWh</span></div>` : '');
 
     w.document.write(`
-      <!DOCTYPE html><html><head><title>Shatova Receipt</title>
+      <!DOCTYPE html><html><head><title>Albarka Data Receipt</title>
       <style>
         body { font-family: -apple-system, sans-serif; padding: 24px; color: #0f172a; max-width: 340px; margin: 0 auto; }
         .head { text-align: center; padding-bottom: 16px; border-bottom: 2px dashed #e2e8f0; margin-bottom: 16px; }
-        .brand { font-size: 20px; font-weight: 800; color: #0a4534; }
+        .brand { font-size: 20px; font-weight: 800; color: #0a1244; }
         .sub { font-size: 11px; color: #64748b; margin-top: 2px; }
         .account { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 10px; }
         .amount { font-size: 26px; font-weight: 800; margin: 16px 0 4px; text-align: center; }
@@ -727,7 +725,7 @@ if (txmPrint) {
         .footer { margin-top: 24px; padding-top: 16px; border-top: 2px dashed #e2e8f0; text-align: center; font-size: 10px; color: #94a3b8; }
       </style></head><body>
         <div class="head">
-          <div class="brand">SHATOVA</div>
+          <div class="brand">ALBARKA DATA</div>
           <div class="sub">Transaction Receipt</div>
           <div class="account">${escapeHtml(holder)}</div>
         </div>
@@ -744,7 +742,7 @@ if (txmPrint) {
           <div class="remark-label">Remark</div>
           ${escapeHtml(remark)}
         </div>
-        <div class="footer">Thank you for using Shatova 💚<br>support@shatova.com</div>
+        <div class="footer">Thank you for using Albarka Data<br>albarkadata@gmail.com</div>
         <script>window.onload = () => { setTimeout(() => window.print(), 300); };<\/script>
       </body></html>
     `);
